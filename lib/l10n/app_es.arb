@@ -1,0 +1,1739 @@
+{
+  "@@locale": "es",
+  "appName": "MirloTalk",
+  "tabExam": "Examen",
+  "tabAgenda": "Agenda",
+  "tabProfile": "Perfil",
+  "tabSettings": "Ajustes",
+  "searchPartner": "Buscar pareja",
+  "examOfLevel": "Examen de Speaking {level}",
+  "@examOfLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "examSummary": "4 partes · ~{minutes} min + 5 min de feedback",
+  "@examSummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBanner": "Modo sin conexión: practica con un compañero simulado.",
+  "practiceSimulated": "Practicar con compañero simulado",
+  "levelB1": "B1 Intermedio",
+  "levelB2": "B2 Intermedio alto",
+  "levelC1": "C1 Avanzado",
+  "partOf": "PARTE {n} DE 4",
+  "@partOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "examiner": "Examinador",
+  "examinerQuestion": "Pregunta del examinador",
+  "thinkingTime": "Tiempo para pensar",
+  "hideText": "Ocultar texto",
+  "showText": "Ver texto",
+  "hideTimer": "Ocultar cronómetro",
+  "showTimer": "Mostrar cronómetro",
+  "cuesMute": "Silenciar pitidos",
+  "cuesUnmute": "Activar pitidos",
+  "yourTurn": "Te toca responder a ti",
+  "partnerTurn": "Le toca a {name}",
+  "@partnerTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "micOpen": "Tu micro está abierto",
+  "micMuted": "Tu micro está silenciado",
+  "examinerSpeaking": "El examinador está hablando",
+  "bothMuted": "Micros de los dos silenciados",
+  "addressedToBoth": "Para: los dos",
+  "addressedToYou": "Para: ti",
+  "addressedTo": "Para: {name}",
+  "@addressedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "you": "Tú",
+  "roleLabel": "{name} · {role}",
+  "@roleLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "statusMuted": "Silenciado",
+  "statusSpeaking": "Hablando",
+  "statusMicOpen": "Micro abierto",
+  "choosesTwoPhotos": "{name} elige dos de estas fotos",
+  "@choosesTwoPhotos": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "describesPhoto": "{name} describe esta foto",
+  "@describesPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comparesPhotos": "{name} compara estas fotos",
+  "@comparesPhotos": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoPlaceholder": "Foto · {id}",
+  "@photoPlaceholder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "discussionPhase": "Discusión · {minutes} min",
+  "@discussionPhase": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "decisionPhase": "Decisión · {minutes} min",
+  "@decisionPhase": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "startingIn": "El examen empieza en {seconds}",
+  "@startingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "abandon": "Abandonar",
+  "abandonTitle": "¿Seguro que quieres salir?",
+  "abandonBody": "El examen terminará para los dos y {name} volverá al inicio. Si estás usando tu test de prueba, se dará por consumido.",
+  "@abandonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepGoing": "Seguir en el examen",
+  "leaveExam": "Salir del examen",
+  "leaveExamIn": "Salir del examen ({seconds})",
+  "@leaveExamIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "partnerLeft": "Tu compañero ha salido",
+  "backHome": "Volver al inicio",
+  "examFinished": "Examen terminado",
+  "feedbackSubtitle": "Ahora tenéis tiempo para daros feedback.",
+  "feedbackTime": "TIEMPO DE FEEDBACK",
+  "micsOpenBoth": "Micros abiertos para los dos",
+  "feedbackIdeas": "IDEAS PARA EMPEZAR",
+  "feedbackIdea1": "¿Qué expresión o palabra del otro te ha gustado?",
+  "feedbackIdea2": "¿Hay algún error que se haya repetido?",
+  "feedbackIdea3": "En la Parte 3, ¿habéis dejado hablar al otro y llegado a una decisión?",
+  "endCall": "Terminar llamada",
+  "simulatedPartner": "compañero_sim",
+  "simulatedPartnerHint": "Modo desarrollo: el compañero es simulado y no habla.",
+  "settingsTitle": "Ajustes",
+  "appearance": "APARIENCIA",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "themeSystem": "Sistema",
+  "subscription": "SUSCRIPCIÓN",
+  "account": "CUENTA",
+  "termsOfUse": "Términos de uso",
+  "privacyPolicy": "Política de privacidad",
+  "signOut": "Cerrar sesión",
+  "shareUsageStats": "Compartir estadísticas de uso",
+  "shareUsageStatsHint": "Qué pantallas usas y cómo van tus exámenes, para mejorar la app. Nunca tus mensajes ni tu voz.",
+  "deleteAccount": "Eliminar cuenta",
+  "needsBackend": "Disponible cuando la app esté conectada al servidor.",
+  "agendaTitle": "Agenda",
+  "profileTitle": "Perfil",
+  "loginHeadline": "Practica el Speaking en pareja, con un examinador virtual.",
+  "loginSubtitle": "Él marca los turnos y el tiempo. Vosotros solo habláis.",
+  "emailLabel": "Email",
+  "passwordLabel": "Contraseña",
+  "signIn": "Entrar",
+  "createAccount": "Crear cuenta",
+  "noAccountYet": "¿No tienes cuenta? Crear una",
+  "haveAccount": "Ya tengo cuenta",
+  "confirmEmailTitle": "Confirma tu email",
+  "codeSentTo": "Te hemos enviado un código de 6 dígitos a {email}. Caduca en 10 minutos.",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetCodeSentTo": "Si hay una cuenta con {email}, te llegará un código de 6 dígitos. Caduca en 10 minutos.",
+  "@resetCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "Código",
+  "invalidCodeFormat": "Escribe el código del correo",
+  "confirmCode": "Confirmar",
+  "resendCode": "Reenviar el código",
+  "resendCodeIn": "Reenviar en {seconds} s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeResent": "Te hemos enviado otro código",
+  "checkSpam": "¿No te llega? Mira en la carpeta de spam.",
+  "forgotPassword": "¿Has olvidado la contraseña?",
+  "resetPasswordTitle": "Recupera tu contraseña",
+  "resetPasswordSubtitle": "Te enviaremos un código por correo para crear una nueva.",
+  "sendCode": "Enviar código",
+  "newPasswordTitle": "Nueva contraseña",
+  "newPasswordLabel": "Nueva contraseña",
+  "changePassword": "Cambiar contraseña",
+  "currentPasswordLabel": "Contraseña actual",
+  "passwordChanged": "Contraseña cambiada",
+  "errorWrongPassword": "La contraseña actual no es correcta",
+  "errorSamePassword": "La nueva contraseña debe ser distinta de la actual",
+  "errorInvalidCode": "El código no es correcto o ha caducado",
+  "invalidEmail": "Escribe un email válido",
+  "passwordTooShort": "Mínimo 8 caracteres",
+  "errorInvalidCredentials": "Email o contraseña incorrectos",
+  "errorEmailNotConfirmed": "Confirma tu email antes de entrar",
+  "errorEmailExists": "Ya existe una cuenta con ese email",
+  "errorWeakPassword": "La contraseña es demasiado débil",
+  "errorRateLimited": "Demasiados intentos. Espera un poco",
+  "errorUsernameTaken": "Ese nombre de usuario ya está cogido",
+  "errorUnderage": "Debes tener al menos 16 años",
+  "errorBanned": "Esta cuenta se dio de baja de forma definitiva por incumplir los Términos. Si crees que es un error, escribe a soporte@mirlotalk.app",
+  "errorGeneric": "Algo ha fallado. Inténtalo de nuevo",
+  "stepOf": "Paso {n} de 3",
+  "@stepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visibleToOthers": "Visible para otros usuarios",
+  "privateOnlyYou": "Privado, solo lo ves tú",
+  "canChangeLater": "Podrás cambiarlo cuando quieras",
+  "publicProfileTitle": "Tu perfil público",
+  "usernameLabel": "Nombre de usuario",
+  "usernameAvailable": "Disponible",
+  "usernameRules": "3–20 caracteres: minúsculas, números, _ y .",
+  "languagesYouSpeak": "Idiomas que hablas",
+  "otherLanguage": "+ Otro",
+  "accountDataTitle": "Datos de tu cuenta",
+  "birthDate": "Fecha de nacimiento",
+  "dayLabel": "Día",
+  "monthLabel": "Mes",
+  "yearLabel": "Año",
+  "minAgeHint": "Debes tener al menos 16 años.",
+  "invalidDate": "Fecha no válida",
+  "linkedToAccount": "Vinculado a tu cuenta",
+  "whichExamTitle": "¿Qué examen preparas?",
+  "speakingMinutes": "Speaking de {minutes} min",
+  "@speakingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptTerms": "He leído y acepto los Términos de uso y la Política de privacidad.",
+  "continueLabel": "Continuar",
+  "backLabel": "Atrás",
+  "startLabel": "Empezar",
+  "langEs": "Español",
+  "langEn": "Inglés",
+  "langCa": "Catalán",
+  "langFr": "Francés",
+  "langIt": "Italiano",
+  "langDe": "Alemán",
+  "langPt": "Portugués",
+  "langEu": "Euskera",
+  "langGl": "Gallego",
+  "langZh": "Chino",
+  "langAr": "Árabe",
+  "langRu": "Ruso",
+  "langUk": "Ucraniano",
+  "langRo": "Rumano",
+  "roomTitle": "Sala de espera · {level}",
+  "@roomTitle": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "meetBeforeStart": "Conoceos antes de empezar",
+  "examStartsIn": "El examen empieza solo en",
+  "waitingPartner": "Esperando a tu compañero…",
+  "candidateLine": "Candidato {role} · {langs}",
+  "@candidateLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "langs": {
+        "type": "String"
+      }
+    }
+  },
+  "notConfirmed": "Sin confirmar",
+  "readyBadge": "✓ Listo",
+  "recordSession": "Grabar la sesión",
+  "recordOnlyIfBoth": "Solo si los dos lo activáis · {name}: {state}",
+  "@recordOnlyIfBoth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "switchedOn": "activado",
+  "switchedOff": "desactivado",
+  "materialDownloaded": "Material del examen descargado",
+  "loadingLabel": "Cargando…",
+  "materialDownloading": "Descargando el material del examen…",
+  "imReady": "Estoy listo",
+  "notReadyYet": "Aún no estoy listo",
+  "leaveRoom": "Salir de la sala",
+  "connecting": "Conectando…",
+  "sessionError": "No se ha podido entrar en la sala.",
+  "debugEnterNow": "Crear sala ahora (debug)",
+  "debugSkip": "Saltar al siguiente tramo (debug)",
+  "muteMe": "Silenciar mi micro",
+  "unmuteMe": "Activar mi micro",
+  "contentMissing": "Actualiza la app: este examen no está en tu versión.",
+  "sessionClosed": "La sesión ha terminado.",
+  "partnerNoShow": "Tu compañero no se ha conectado.",
+  "micOnShort": "Micro abierto",
+  "micOffShort": "Micro cerrado",
+  "searchingPartner": "Buscando compañero…",
+  "whileYouWait": "MIENTRAS ESPERAS",
+  "tip1": "En la Parte 2 no describas las fotos: compáralas y responde a la pregunta.",
+  "tip2": "En la Parte 3 pregunta la opinión del otro: «What do you think?».",
+  "tip3": "Si no sabes una palabra, explícala con otras. No te quedes callado.",
+  "tip4": "En la Parte 1 da respuestas cortas pero con un motivo o un ejemplo.",
+  "cancelSearch": "Cancelar búsqueda",
+  "nobodySearchingTitle": "Parece que no hay nadie buscando",
+  "nobodySearchingBody": "¿Quieres agendar una reunión con alguien? Seguiremos buscando mientras tanto.",
+  "noLabel": "No",
+  "yesSchedule": "Sí, agendar",
+  "errorNotEligible": "Necesitas una suscripción activa para buscar pareja.",
+  "searchingBanner": "Buscando compañero · {time}",
+  "@searchingBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "createMeeting": "Proponer horario",
+  "agendaBoard": "Buscar horario",
+  "agendaMine": "Mis exámenes",
+  "noOffers": "Nadie ha propuesto horario con este filtro.",
+  "myOffersCount": "MIS PROPUESTAS · {n} DE 2",
+  "@myOffersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "interestedCount": "{n, plural, =0{Nadie interesado aún} =1{1 interesado} other{{n} interesados}}",
+  "@interestedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "todayLabel": "Hoy",
+  "tomorrowLabel": "Mañana",
+  "otherDay": "Otro",
+  "speaksLangs": "Habla {langs}",
+  "@speaksLangs": {
+    "placeholders": {
+      "langs": {
+        "type": "String"
+      }
+    }
+  },
+  "availableLabel": "Disponible",
+  "withdrawOffer": "Retirar",
+  "statusConfirmed": "Confirmada ✓✓",
+  "statusAwaitingYou": "Falta tu confirmación",
+  "statusAwaitingPartner": "Esperando a {name}",
+  "@statusAwaitingPartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusClosed": "Cerrada",
+  "statusCancelled": "Cancelada",
+  "statusDone": "Hecha",
+  "statusNoShow": "Ausencia",
+  "meetingLength": "30 min",
+  "examWith": "Examen {level} con {name}",
+  "@examWith": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startsInMinutes": "{n, plural, =0{Empieza ya} =1{Empieza en 1 min} other{Empieza en {n} min}}",
+  "@startsInMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "startedMinutesAgo": "Empezó hace {n} min",
+  "@startedMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "enterRoom": "Entrar a la sala",
+  "remindBefore": "Te avisaremos 10 min antes",
+  "dayField": "Día",
+  "windowField": "¿Cuándo estás libre?",
+  "fromField": "Desde",
+  "toField": "Hasta",
+  "windowHint": "Otros estudiantes reservarán un examen de 30 min dentro de tu franja y acordaréis la hora en el chat. Puede salir más de un examen.",
+  "examLevelField": "Nivel del examen",
+  "offersLeft": "{n, plural, =0{Puedes tener 2 propuestas abiertas · no te quedan} =1{Puedes tener 2 propuestas abiertas · te queda 1} other{Puedes tener 2 propuestas abiertas · te quedan {n}}}",
+  "@offersLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "publishOffer": "Publicar propuesta",
+  "busyLabel": "Ocupado",
+  "modifyLabel": "Cambiar hora",
+  "cancelLabel": "Cancelar",
+  "confirmLabel": "Confirmar",
+  "messageHint": "Mensaje",
+  "sendLabel": "Enviar",
+  "sysModified": "{name} propone cambiar a {when}",
+  "@sysModified": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sysConfirmedBy": "{name} ha confirmado ✓",
+  "@sysConfirmedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysConfirmed": "Reunión confirmada.",
+  "sysPartnerOverlap": "{name} ya tiene otra reunión a esa hora. Proponed otra.",
+  "@sysPartnerOverlap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysUnavailable": "Esta reunión ya no está disponible",
+  "sysCancelled": "{name} ha cancelado la reunión",
+  "@sysCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysExpired": "La hora pasó sin confirmar el cambio",
+  "sysPartnerDeleted": "Tu compañero ha eliminado su cuenta",
+  "sysUpdate": "La reunión ha cambiado",
+  "deletedUser": "Usuario eliminado",
+  "modifyTitle": "Proponer otra hora",
+  "saveLabel": "Guardar",
+  "cancelMeetingTitle": "¿Cancelar la reunión?",
+  "cancelMeetingBody": "Se avisará a {name} en el chat.",
+  "@cancelMeetingBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepMeeting": "No, mantener",
+  "roomOpensBefore": "La sala se abre 5 min antes",
+  "meetingWith": "Reunión con {name} · {level}",
+  "@meetingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "viewLabel": "Ver",
+  "errorOverlap": "Ya tienes otra reunión confirmada a esa hora",
+  "errorTooManyOffers": "Ya tienes 2 ofertas activas",
+  "errorOfferUnavailable": "Esta propuesta ya no está disponible",
+  "errorBadTime": "Esa hora no es válida",
+  "errorAlreadyAccepted": "Ya tienes un hueco reservado en esta propuesta",
+  "errorWindow": "La franja debe durar al menos 30 min y estar dentro de los próximos 7 días",
+  "errorTooEarly": "La sala se abre 5 min antes",
+  "errorTooLate": "Ya pasó el tiempo de cortesía",
+  "errorNotPending": "La reunión ya no se puede cambiar",
+  "errorPartnerGone": "Tu compañero ya no está disponible",
+  "errorSendFailed": "No se ha podido enviar el mensaje",
+  "sysModifiedByMe": "Propusiste cambiar a {when} · falta que confirme",
+  "@sysModifiedByMe": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sysConfirmedByMe": "Has confirmado ✓",
+  "sysCancelledByMe": "Has cancelado la reunión",
+  "editProfile": "Editar perfil",
+  "preparing": "Preparando",
+  "examsDone": "Exámenes hechos",
+  "recordingsTitle": "GRABACIONES",
+  "recordingWith": "{level} con {name}",
+  "@recordingWith": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingMeta": "{date} · {minutes} min",
+  "@recordingMeta": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLeft": "{n, plural, =1{1 día} other{{n} días}}",
+  "@daysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingsDeleted": "Las grabaciones se borran a los 30 días.",
+  "noRecordings": "Aún no hay grabaciones. Se guardan si los dos activáis «Grabar la sesión».",
+  "playbackSoon": "La reproducción llegará en la próxima versión.",
+  "planMonthly": "Plan mensual",
+  "subActive": "Activo",
+  "subInactive": "Sin suscripción",
+  "trialAvailable": "Test de prueba disponible",
+  "nextPayment": "Próximo pago",
+  "storeLater": "La gestión en la tienda llegará con los pagos.",
+  "deleteAccountBody": "Se borrarán tu perfil y tus datos privados. Tus mensajes de chat quedarán anónimos. No se puede deshacer.",
+  "deletePhrase": "ELIMINAR",
+  "deletePhraseHint": "Escribe {phrase} para confirmar",
+  "@deletePhraseHint": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPassword": "Tu contraseña",
+  "deleteForever": "Eliminar para siempre",
+  "errorBadConfirmation": "La frase no coincide",
+  "profileSaved": "Perfil guardado",
+  "targetLevelField": "Examen que preparas",
+  "avatarTitle": "Foto de perfil",
+  "avatarFromGallery": "Elegir de la galería",
+  "avatarFromCamera": "Hacer una foto",
+  "avatarRemove": "Quitar foto",
+  "avatarUpdated": "Foto actualizada",
+  "avatarRemoved": "Foto eliminada",
+  "avatarCropTitle": "Ajusta tu foto",
+  "avatarCropHelp": "Arrastra y pellizca para encuadrarla",
+  "avatarCropUse": "Usar esta foto",
+  "errorPhotoUpload": "No se pudo subir la foto. Prueba con otra imagen o inténtalo de nuevo",
+  "practiceVip": "Practicar con compañero simulado",
+  "simulatedVipHint": "Modo desarrollo: compañero VIP simulado. Tú diriges el examen.",
+  "controlPanel": "Control del examen",
+  "controlTime": "Tiempo",
+  "controlNavigation": "Navegación",
+  "controlExam": "Examen",
+  "controlLeadership": "Quién dirige",
+  "controlPause": "Pausar",
+  "controlResume": "Reanudar",
+  "controlPauseReader": "No se puede pausar mientras habla el examinador",
+  "controlSkipReader": "Saltar al examinador",
+  "controlRepeat": "Repetir pregunta",
+  "controlNextStep": "Siguiente pregunta",
+  "controlNextPart": "Siguiente parte",
+  "controlGoToPart": "Ir a la parte",
+  "controlEndExam": "Terminar examen",
+  "controlEndExamConfirm": "¿Terminar el examen y pasar al feedback?",
+  "controlTurnLength": "Duración de los turnos de esta parte",
+  "controlFeedbackTime": "Tiempo de feedback",
+  "controlSwitchExam": "Cambiar de examen",
+  "controlSwitchConfirm": "El examen nuevo empieza desde la Parte 1.",
+  "controlRandom": "Aleatorio",
+  "controlCurrent": "Actual",
+  "controlSearch": "Buscar tema",
+  "controlTransfer": "Ceder el control a {name}",
+  "@controlTransfer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "controlTransferNoPro": "{name} no tiene Pro",
+  "@controlTransferNoPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderYou": "Diriges tú",
+  "leaderOther": "Dirige: {name}",
+  "@leaderOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pausedTitle": "Examen en pausa",
+  "pausedBy": "Lo ha pausado {name} · micros abiertos",
+  "@pausedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchingExam": "Cambiando de examen… descargando material",
+  "noticePause": "{name} ha pausado el examen",
+  "@noticePause": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeResume": "{name} ha reanudado el examen",
+  "@noticeResume": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSkipReader": "{name} ha saltado al examinador",
+  "@noticeSkipReader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNextStep": "{name} ha pasado a la siguiente pregunta",
+  "@noticeNextStep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNextPart": "{name} ha pasado a la siguiente parte",
+  "@noticeNextPart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeEndExam": "{name} ha terminado el examen",
+  "@noticeEndExam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeRepeat": "{name} ha repetido la pregunta",
+  "@noticeRepeat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeGoToPart": "{name} ha ido a otra parte",
+  "@noticeGoToPart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeTime": "{name} ha cambiado el tiempo",
+  "@noticeTime": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSwitchExam": "{name} ha cambiado de examen",
+  "@noticeSwitchExam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeLeader": "{name} dirige ahora el examen",
+  "@noticeLeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeLeaderYou": "Ahora diriges tú el examen",
+  "errorNotLeader": "Ahora mismo no diriges el examen",
+  "errorStaleControl": "El examen acaba de cambiar; inténtalo otra vez",
+  "errorPartnerNotPro": "Tu compañero no tiene Pro",
+  "errorContentMissingPartner": "Tu compañero no tiene ese examen en su versión de la app",
+  "errorControlRange": "Ese cambio se sale de los límites",
+  "planStandard": "Plan Estándar",
+  "planPro": "Plan Pro",
+  "upgradePro": "Mejorar a Pro",
+  "proTitle": "Pro: tú diriges el examen",
+  "proPrice": "10,00 € al mes · incluye todo lo del plan Estándar",
+  "proFeature1": "Pausar el examen y añadir o quitar minutos",
+  "proFeature2": "Saltar al examinador y pasar de pregunta o de parte",
+  "proFeature3": "Cambiar de examen cuando quieras, desde el catálogo o al azar",
+  "proFeature4": "Si los dos tenéis Pro, uno dirige y puede cederle el control al otro",
+  "proStoreSoon": "Disponible cuando se active la tienda",
+  "dockTitle": "Diriges el examen",
+  "dockPrev": "Anterior",
+  "dockNext": "Siguiente",
+  "dockNextPart": "Sig. parte",
+  "dockMore": "Más",
+  "dockLess": "Menos",
+  "dockSkip": "Saltar",
+  "dockPaused": "En pausa",
+  "controlPrevStep": "Pregunta anterior",
+  "controlTurnTime": "Tiempo de este turno",
+  "controlBackToExam": "Volver a la última pregunta",
+  "noticePrevStep": "{name} ha vuelto a la pregunta anterior",
+  "@noticePrevStep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabPractice": "Practicar",
+  "providerSoon": "Entrar con {provider} llegará pronto. De momento, usa tu email.",
+  "@providerSoon": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "continueWithApple": "Continuar con Apple",
+  "continueWithGoogle": "Continuar con Google",
+  "signUpWithEmail": "Crear cuenta con email",
+  "haveAccountQuestion": "¿Ya tienes cuenta?",
+  "notAffiliated": "App independiente. Todo el contenido es original y no está vinculado a ningún organismo examinador.",
+  "createAccountTitle": "Crea tu cuenta",
+  "createAccountSubtitle": "Con tu email y una contraseña. Después elegirás tu nombre y tu nivel.",
+  "welcomeBack": "Hola de nuevo",
+  "welcomeBackSubtitle": "Entra con tu email para seguir practicando.",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "orContinueWith": "o continúa con",
+  "practiceSoloTitle": "Practicar solo",
+  "practiceSoloBody": "Con un compañero simulado, para cuando no hay nadie.",
+  "practiceVipBody": "Un examen completo con un compañero de práctica. Tú lo diriges: pausa, repite o salta preguntas.",
+  "meetingWithName": "Reunión con {name}",
+  "@meetingWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aPartner": "un compañero",
+  "fullExamOf": "{level} · examen completo",
+  "@fullExamOf": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "searchKeepsGoing": "Seguimos buscando aunque cambies de pestaña.",
+  "tipLabel": "Consejo",
+  "tipForPart": "Consejo · Parte {n}",
+  "@tipForPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeUp": "Tiempo",
+  "statusListening": "Escucha",
+  "micListening": "Escuchando",
+  "yourTurnNow": "Te toca a ti",
+  "listeningTo": "Escuchando a {name}",
+  "@listeningTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textHidden": "Texto oculto",
+  "questionsLeft": "{n, plural, =0{Última pregunta} =1{Queda 1 pregunta} other{Quedan {n} preguntas}}",
+  "@questionsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "examSummaryLine": "{level} · {topic} · {minutes} min",
+  "@examSummaryLine": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackIdeasTitle": "Ideas para empezar",
+  "criterionGrammar": "Gramática y vocabulario",
+  "criterionDiscourse": "Gestión del discurso",
+  "criterionPronunciation": "Pronunciación",
+  "criterionInteraction": "Comunicación interactiva",
+  "ratePartner": "Valora a {name}",
+  "@ratePartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyTheySee": "Solo lo verá {name}",
+  "@onlyTheySee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "endFeedback": "Terminar",
+  "partN": "Parte {n}",
+  "@partN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderYouLong": "Diriges tú el examen",
+  "changeLabel": "Cambiar",
+  "candidateRole": "Candidato {role}",
+  "@candidateRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "readyLabel": "Listo",
+  "offerSlot": "Proponer",
+  "deletesIn": "{n, plural, =1{Se borra en 1 día} other{Se borra en {n} días}}",
+  "@deletesIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackReceived": "Lo que dicen de ti",
+  "feedbackReceivedEmpty": "Cuando tus compañeros te valoren al final de un examen, lo verás aquí. Solo lo ves tú.",
+  "ratingsCount": "{n, plural, =1{1 valoración} other{{n} valoraciones}}",
+  "@ratingsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "perMonth": "{price} al mes",
+  "@perMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planStandardShort": "Estándar",
+  "planProShort": "Pro",
+  "planStdFeature1": "Exámenes sin límite",
+  "planStdFeature2": "Matchmaking y agenda",
+  "planProFeature1": "Todo lo de Estándar",
+  "planProFeature2": "Diriges el examen: pausa, tiempo y partes",
+  "readTerms": "Leer los Términos",
+  "readPrivacy": "Leer la Política de privacidad",
+  "openSourceLicenses": "Licencias de código abierto",
+  "termsUpdateTitle": "Hemos actualizado los Términos y la Política de privacidad",
+  "termsUpdateBody": "Para seguir usando MirloTalk, léelos y acepta la nueva versión. Si no estás de acuerdo, puedes cerrar sesión; la Política explica cómo pedir que borremos tu cuenta.",
+  "termsUpdateAccept": "Aceptar y continuar",
+  "signUpLegalNote": "Antes de empezar a usar la app te pediremos que aceptes los Términos de uso y la Política de privacidad.",
+  "legalSection": "LEGAL",
+  "legalSpanishOnly": "",
+  "blockedUsers": "Usuarios bloqueados",
+  "noBlockedUsers": "No has bloqueado a nadie.",
+  "unblockAction": "Desbloquear",
+  "reportOrBlock": "Reportar o bloquear",
+  "reportPartner": "Reportar a {name}",
+  "@reportPartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTitle": "Reportar a {name}",
+  "@reportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportIntro": "Lo revisaremos lo antes posible. {name} no sabrá quién le ha reportado.",
+  "@reportIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDetailsHint": "Cuéntanos qué ha pasado (opcional)",
+  "alsoBlock": "Bloquear también a {name}",
+  "@alsoBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSend": "Enviar reporte",
+  "reportSent": "Reporte enviado. Gracias por avisarnos.",
+  "blockOnly": "Solo bloquear a {name}",
+  "@blockOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockTitle": "¿Bloquear a {name}?",
+  "@blockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "No volveréis a coincidir en el emparejamiento, no veréis vuestras ofertas, no podréis escribiros y se cancelarán vuestras reuniones pendientes. Puedes desbloquear en Ajustes.",
+  "blockAction": "Bloquear",
+  "blockedDone": "Has bloqueado a {name}.",
+  "@blockedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonHarassment": "Acoso o insultos",
+  "reasonSexual": "Contenido sexual",
+  "reasonHate": "Odio o discriminación",
+  "reasonMinor": "Riesgo para un menor",
+  "reasonSpam": "Spam o publicidad",
+  "reasonNoShow": "No se presentó",
+  "reasonOther": "Otro motivo",
+  "countdownLabel": "El examen empieza en",
+  "buildLine": "Compilación {label}",
+  "@buildLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonSilent": "No habla en sus turnos",
+  "reasonMocking": "Se burla o lo ridiculiza",
+  "reasonNoise": "Ruido, música o habla encima",
+  "reasonQuit": "Abandona a propósito",
+  "reasonControlAbuse": "Abusa de los controles del examen",
+  "errorNotInSession": "Solo puedes reportar a tu compañero de esta sesión",
+  "agendaMineCount": "Mis exámenes · {n}",
+  "@agendaMineCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionNeedsYou": "TE TOCA",
+  "sectionUpcoming": "PRÓXIMOS",
+  "pastCount": "Anteriores ({n})",
+  "@pastCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statusGone": "Ya no va",
+  "noBookingsYet": "Nadie ha reservado todavía",
+  "emptyMine": "Aún no tienes exámenes agendados.",
+  "proposeMine": "Proponer el mío",
+  "companionsTitle": "COMPAÑEROS",
+  "companionsEmpty": "Al terminar un examen podéis añadiros como compañeros y repetir con una invitación.",
+  "inviteLabel": "Invitar",
+  "companionAddedYou": "Te ha añadido",
+  "addBack": "Añadir también",
+  "companionPendingShort": "Falta que te añada",
+  "examsTogether": "{n, plural, =0{Sin exámenes juntos} =1{1 examen juntos} other{{n} exámenes juntos}}",
+  "@examsTogether": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "removeCompanion": "Quitar de compañeros",
+  "allDays": "Todos",
+  "seeAlsoLevel": "Ver también {level}",
+  "@seeAlsoLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "freeFromTo": "Libre de {from} a {to}",
+  "@freeFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bookTitle": "Examen {level} con {name}",
+  "@bookTitle": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookThisSlot": "Reservar",
+  "bookHint": "Te proponemos la primera hora libre. Podréis cambiarla en el chat, dentro de su franja.",
+  "stepProposed": "Propuesta",
+  "chatClosed": "Este chat ya se cerró: solo sirve para organizar su reunión.",
+  "sysBookedByMe": "Reservaste {when}",
+  "@sysBookedByMe": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sysBooked": "{name} reservó {when}",
+  "@sysBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sysInvitedByMe": "Invitaste para {when}",
+  "@sysInvitedByMe": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sysInvited": "{name} te invita: {when}",
+  "@sysInvited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTitle": "Invitar a {name}",
+  "@inviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeField": "Hora",
+  "sendInvite": "Enviar invitación",
+  "inviteHint": "{name} lo confirmará con un toque.",
+  "@inviteHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTimesLeft": "No quedan horas libres este día.",
+  "companionPrompt": "¿Repetiríais? Añade a {name} a tus compañeros para invitaros directamente.",
+  "@companionPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addCompanion": "Añadir a compañeros",
+  "companionAdded": "Añadido. Cuando {name} también te añada, podréis invitaros.",
+  "@companionAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "companionMutual": "{name} y tú ya sois compañeros.",
+  "@companionMutual": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatWith": "Repetir con {name}",
+  "@repeatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSlotTaken": "Ese hueco ya está reservado",
+  "errorNotCompanion": "Solo puedes invitar a tus compañeros",
+  "errorTooManyInvites": "Ya tienes 3 invitaciones sin confirmar",
+  "errorTooManyCompanions": "Ya tienes 20 compañeros",
+  "errorSessionNotEnded": "Podrás añadirle al terminar el examen",
+  "errorSignInFailed": "No se ha podido iniciar sesión. Inténtalo de nuevo",
+  "errorReauthMismatch": "Has entrado con otra cuenta. Vuelve a entrar con la cuenta que quieres eliminar",
+  "errorReauthUnavailable": "Para eliminar esta cuenta, abre la app en el móvil donde iniciaste sesión con Apple",
+  "errorReauthRequired": "Por seguridad, vuelve a iniciar sesión y repite el borrado",
+  "deleteReauthWith": "Al confirmar te pediremos que vuelvas a entrar con {provider}.",
+  "@deleteReauthWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "finishTurn": "Terminado",
+  "finishTurnHint": "Terminar mi respuesta y pasar a la siguiente pregunta",
+  "noticeFinishTurn": "{name} ha terminado su respuesta",
+  "@noticeFinishTurn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNumber": "Foto {n} de {total}",
+  "photoRingsHint": "Toca dos fotos para marcarlas; un tercer toque borra los aros",
+  "@photoNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "visualStyle": "ESTILO",
+  "accentColor": "COLOR",
+  "styleCristal": "Cristal",
+  "styleNeumorphism": "Neumorfismo",
+  "styleGlass": "Glassmorfismo",
+  "accentCobalt": "Cobalto",
+  "accentEmerald": "Esmeralda",
+  "accentViolet": "Violeta",
+  "accentRose": "Frambuesa",
+  "accentAmber": "Ámbar",
+  "accentGraphite": "Grafito",
+  "nextExamLabel": "TU PRÓXIMO EXAMEN",
+  "withName": "con {name}",
+  "@withName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statPending": "Por confirmar",
+  "statUpcoming": "Próximos",
+  "statOffers": "Propuestas",
+  "heroEmptyTitle": "Agenda tu próximo examen",
+  "heroEmptyBody": "Elige el hueco de alguien de tu nivel o propón el tuyo. Os avisamos 10 min antes.",
+  "inMinutes": "{n, plural, =1{en 1 min} other{en {n} min}}",
+  "@inMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inHours": "en {h} h {m} min",
+  "@inHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "inDays": "{n, plural, =1{en 1 día} other{en {n} días}}",
+  "@inDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noOffersHint": "Nadie ha propuesto horario todavía. Propón el tuyo desde Mirlo: quien busque examen de tu nivel lo verá aquí.",
+  "boardCount": "{n, plural, =1{1 propuesta de horario} other{{n} propuestas de horario}}",
+  "@boardCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "slotsLeft": "{n, plural, =0{Sin huecos libres} =1{1 hueco libre} other{{n} huecos libres}}",
+  "@slotsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tabMirlo": "Mirlo",
+  "tabChat": "Chat",
+  "agendaMyOffers": "Mis propuestas",
+  "agendaMyOffersCount": "Mis propuestas · {n}",
+  "@agendaMyOffersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "myOffersEmpty": "No tienes propuestas abiertas. Proponer un horario se hace desde Mirlo.",
+  "goToMirlo": "Ir a Mirlo",
+  "chatTitle": "Chat",
+  "chatEmpty": "Aún no tienes conversaciones. Reserva un hueco en la Agenda o propón el tuyo desde Mirlo.",
+  "unreadMessages": "{n, plural, =1{1 mensaje sin leer} other{{n} mensajes sin leer}}",
+  "@unreadMessages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mirloProposeHint": "¿Nadie conectado ahora? Propón un horario y quien busque examen de tu nivel lo verá en su Agenda.",
+  "offerPublished": "Propuesta publicada: la verás en la Agenda, en «Mis propuestas».",
+  "mirloPartner": "Pareja",
+  "mirloSlot": "Horario",
+  "errorWindowOverlap": "Ya tienes exámenes en toda esa franja",
+  "meetingCardHint": "Abre el examen para confirmarlo, cambiar la hora o cancelarlo",
+  "qrLate": "Llego 5 min tarde",
+  "qrOtherTime": "¿Cambiamos la hora?",
+  "qrSeeYou": "¡Nos vemos!",
+  "zoomPhoto": "Ampliar foto",
+  "styleMinimal": "Minimalista",
+  "examHourTitle": "Hora del examen",
+  "examHourAt": "Hora del examen · {time}",
+  "@examHourAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourToday": "Hoy a las {time}, dentro de {wait}",
+  "@examHourToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourTomorrow": "Mañana a las {time}",
+  "@examHourTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourOnDay": "{day} a las {time}",
+  "@examHourOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourWhy": "Más gente buscando a la vez: encuentras pareja antes.",
+  "examHourNow": "Es la hora del examen",
+  "examHourWaiting": "Alguien de {level} está esperando pareja ahora mismo",
+  "@examHourWaiting": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourInExam": "{count} personas están haciendo el examen ahora",
+  "@examHourInExam": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examHourBeFirst": "Sé el primero: en cuanto entre alguien de tu nivel, empezáis.",
+  "examHourLeft": "Quedan {wait}",
+  "@examHourLeft": {
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourSearchNow": "Buscar pareja ahora",
+  "examHourRemindMe": "Recordármelo",
+  "examHourReminderOn": "Te avisaremos 10 min antes",
+  "examHourReminderDenied": "Activa las notificaciones de MirloTalk en los ajustes del móvil.",
+  "examHourSearchFirst": "Hora del examen: en cuanto entre alguien de tu nivel, empezáis.",
+  "examHourBackAt": "Volver a las {time}",
+  "@examHourBackAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourBackSet": "Te avisaremos 10 min antes de las {time}.",
+  "@examHourBackSet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSection": "Notificaciones",
+  "examHourReminderSetting": "Recordatorio de la hora del examen",
+  "examHourReminderSettingHint": "Un aviso cada día, 10 min antes de las {time}.",
+  "@examHourReminderSettingHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examHourReminderTitle": "La hora del examen empieza en 10 min",
+  "examHourReminderBody": "Más gente buscando a la vez: entra y encuentra pareja para tu examen.",
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dataExport": "Descargar mis datos",
+  "dataExportHint": "Te enviaremos una copia de tus datos al correo de tu cuenta.",
+  "dataExportSent": "Listo: te hemos enviado tus datos por correo.",
+  "errorExportUnavailable": "Ahora no podemos enviarte tus datos. Escríbenos a privacidad@mirlotalk.app.",
+  "accountTitle": "Cuenta",
+  "accountRowHint": "MirloTalk ID, email, contraseña y tus datos",
+  "mirlotalkId": "MirloTalk ID",
+  "mirlotalkIdHint": "Es tu nombre de usuario. Lo cambias en Perfil.",
+  "copyLabel": "Copiar",
+  "copiedLabel": "Copiado",
+  "emailHiddenByApple": "Oculto por Apple",
+  "signInSection": "ACCESO",
+  "passwordRow": "Contraseña",
+  "forgotPasswordRow": "Olvidé la contraseña",
+  "forgotPasswordBody": "Escribe tu email. Si está registrado en MirloTalk, te enviaremos un código para crear una contraseña nueva.",
+  "forgotPasswordOtherAccount": "Ese código sirve para otra cuenta: úsalo al entrar con ese email, en «¿Has olvidado la contraseña?».",
+  "closeLabel": "Cerrar",
+  "providerAccountTitle": "Entras con {provider}",
+  "@providerAccountTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAccountBody": "Tu cuenta no tiene contraseña de MirloTalk: el acceso lo protege {provider}. Si no puedes entrar, recupera tu cuenta de {provider}.",
+  "@providerAccountBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "yourDataSection": "TUS DATOS",
+  "sessionSection": "SESIÓN",
+  "appearanceTitle": "Apariencia",
+  "appearanceRowHint": "Tema, estilo, color y tamaño del texto",
+  "themeSection": "TEMA",
+  "textSizeSection": "TAMAÑO DEL TEXTO",
+  "textSizeSmall": "Pequeño",
+  "textSizeNormal": "Normal",
+  "textSizeLarge": "Grande",
+  "textSizePreview": "Así se leen los textos de la app.",
+  "textSizeHint": "Se aplica sobre el tamaño que eliges en los ajustes del móvil. El examen usa siempre el del móvil, para que se lea bien.",
+  "notificationsRowHint": "Recordatorio de la hora del examen",
+  "examHourReminderLocal": "El recordatorio lo programa tu móvil: no pasa por nuestros servidores.",
+  "pushComingTitle": "Avisos de exámenes y mensajes",
+  "pushComingBody": "Todavía no están disponibles. Mientras tanto, mira la pestaña Chat y tu Agenda.",
+  "storageTitle": "Almacenamiento",
+  "storageRowHint": "Libera el espacio que ocupa la app",
+  "storageExams": "Material de exámenes",
+  "storageAvatars": "Fotos de perfil",
+  "storageTotal": "Total",
+  "storageFree": "Liberar espacio",
+  "storageFreed": "Liberados {size}",
+  "@storageFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageNothing": "No había nada que borrar",
+  "storageExplain": "Se borra el audio y las fotos de los exámenes que ya hiciste y las fotos de perfil de quien ya no está en tus chats. Se guardan los próximos exámenes que te tocan y nunca se tocan tu sesión ni tus ajustes. Lo que se borra se vuelve a descargar si hace falta.",
+  "faqTopicGeneral": "General",
+  "faqGeneral1Q": "¿Qué es MirloTalk?",
+  "faqGeneral1A": "Una app para practicar por parejas la prueba oral de inglés de los niveles B1, B2 y C1. Un examinador virtual lee las preguntas, reparte los turnos y controla el tiempo, y al final os dais opinión el uno al otro.",
+  "faqGeneral2Q": "¿Cuánto cuesta?",
+  "faqGeneral2A": "Durante el lanzamiento es gratis para todos. Si algún día hay planes de pago, te avisaremos antes y nunca se te cobrará nada sin que lo contrates tú en la tienda.",
+  "faqGeneral3Q": "¿Es un examen oficial?",
+  "faqGeneral3A": "No. Es una práctica con contenido original: no da certificados ni notas oficiales y no está relacionada con ninguna entidad examinadora.",
+  "faqGeneral4Q": "¿Qué niveles hay?",
+  "faqGeneral4A": "B1, B2 y C1 del Marco Común Europeo de Referencia. Eliges tu nivel al registrarte y lo cambias cuando quieras en Perfil.",
+  "faqTopicBasics": "Básicos",
+  "faqBasics1Q": "¿Cómo empiezo un examen?",
+  "faqBasics1A": "En Mirlo, pulsa «Pareja» para buscar ahora a alguien de tu nivel, u «Horario» para proponer una franja que te venga bien.",
+  "faqBasics2Q": "¿Puedo practicar solo?",
+  "faqBasics2A": "Sí. «Practicar con compañero simulado», en Mirlo, te lleva por un examen completo sin otra persona.",
+  "faqBasics3Q": "¿Qué es la hora del examen?",
+  "faqBasics3A": "Una hora al día en la que se junta más gente para buscar pareja. La ves en Mirlo, y en Ajustes › Notificaciones puedes activar un recordatorio.",
+  "faqBasics4Q": "¿Dónde veo mis exámenes agendados?",
+  "faqBasics4A": "En la pestaña Chat: cada examen tiene su conversación con la otra persona, con la fecha y la hora arriba.",
+  "faqTopicAccount": "Cuenta",
+  "faqAccount1Q": "¿Cómo cambio mi nombre, foto, idiomas o nivel?",
+  "faqAccount1A": "En Perfil, con «Editar perfil».",
+  "faqAccount2Q": "¿Qué es mi MirloTalk ID?",
+  "faqAccount2A": "Es tu nombre de usuario. Lo ves y lo copias en Ajustes › Cuenta.",
+  "faqAccount3Q": "He olvidado la contraseña",
+  "faqAccount3A": "En la pantalla de entrada pulsa «¿Has olvidado la contraseña?». Si ya has entrado, ve a Ajustes › Cuenta › Olvidé la contraseña. Te enviaremos un código por correo para crear una nueva.",
+  "faqAccount4Q": "Entro con Google o Apple, ¿tengo contraseña?",
+  "faqAccount4A": "No. Tu acceso lo protege Google o Apple. Si no puedes entrar, recupera tu cuenta de Google o de Apple.",
+  "faqAccount5Q": "¿Cómo elimino mi cuenta?",
+  "faqAccount5A": "En Ajustes › Cuenta › Eliminar cuenta. Se borran tu perfil y tus datos privados, y tus mensajes quedan sin tu nombre. No se puede deshacer.",
+  "faqAccount6Q": "¿Qué pasa si dejo de usar la app?",
+  "faqAccount6A": "Si pasas 12 meses sin entrar, te avisaremos por correo. Si no vuelves en los 30 días siguientes, la cuenta se elimina.",
+  "faqTopicExam": "Examen",
+  "faqExam1Q": "¿Cómo es el examen?",
+  "faqExam1A": "Tiene cuatro partes: preguntas personales, fotos, una tarea en pareja con un diagrama y una conversación final. Después tenéis unos minutos para comentarlo.",
+  "faqExam2Q": "¿Cuándo puedo hablar?",
+  "faqExam2A": "En las partes 1 y 2, tu micrófono se abre cuando te toca. En las partes 3 y 4 habláis los dos. Mientras habla el examinador, los micrófonos se cierran.",
+  "faqExam3Q": "¿Puedo leer lo que dice el examinador?",
+  "faqExam3A": "Sí, con «Ver texto». También puedes mostrar u ocultar el reloj, y la app recuerda lo que elijas.",
+  "faqExam4Q": "He terminado antes de tiempo",
+  "faqExam4A": "Pulsa «Terminado» y el examen pasa a la siguiente pregunta.",
+  "faqExam5Q": "¿Se graba el examen?",
+  "faqExam5A": "No. MirloTalk no graba ni el audio ni la pantalla, y nadie puede grabarte por otros medios sin tu permiso.",
+  "faqExam6Q": "¿Puedo salir a mitad?",
+  "faqExam6A": "Sí, con «Abandonar». El examen termina para los dos y tu compañero verá que has salido.",
+  "faqExam7Q": "Me he quedado sin conexión",
+  "faqExam7A": "Tienes 60 segundos para volver. Si no, la sesión se cierra.",
+  "faqTopicMatchmaking": "Buscar pareja y Agenda",
+  "faqMatchmaking1Q": "¿Con quién me empareja?",
+  "faqMatchmaking1A": "Con alguien que busca en ese momento exactamente tu mismo nivel.",
+  "faqMatchmaking2Q": "No encuentro a nadie",
+  "faqMatchmaking2A": "Si nadie busca tu nivel, la app te propone agendar un horario. Prueba también durante la hora del examen, cuando hay más gente.",
+  "faqMatchmaking3Q": "¿Cómo funciona la Agenda?",
+  "faqMatchmaking3A": "En «Buscar horario» ves las propuestas de otras personas. «Reservar» crea el examen a la primera hora libre y abre el chat, donde podéis cambiar la hora dentro de la franja.",
+  "faqMatchmaking4Q": "¿Cuántas propuestas puedo tener?",
+  "faqMatchmaking4A": "Hasta 2 activas a la vez. Reservar las de otras personas no tiene ese límite.",
+  "faqMatchmaking5Q": "¿Con cuánta antelación se reserva?",
+  "faqMatchmaking5A": "Las horas van de 15 en 15 minutos y tienen que empezar al menos 10 minutos después de ahora.",
+  "faqTopicPrivacy": "Privacidad",
+  "faqPrivacy1Q": "¿Quién ve mis datos?",
+  "faqPrivacy1A": "Los demás ven tu nombre de usuario, tu foto, tus idiomas y tu nivel. Tu correo y tu fecha de nacimiento no los ve nadie.",
+  "faqPrivacy2Q": "¿Cuánto tiempo se guardan los chats?",
+  "faqPrivacy2A": "Se borran 30 días después del examen o del último mensaje, lo que sea más tarde, salvo que haya un reporte abierto sobre ese chat.",
+  "faqPrivacy3Q": "¿Puedo descargar mis datos?",
+  "faqPrivacy3A": "Sí, en Ajustes › Cuenta › Descargar mis datos. Te los enviamos al correo de tu cuenta.",
+  "faqPrivacy4Q": "¿Puedo dejar de compartir estadísticas?",
+  "faqPrivacy4A": "Sí, desactivando «Compartir estadísticas de uso» en Ajustes.",
+  "faqTopicSafety": "Bloqueos y reportes",
+  "faqSafety1Q": "¿Cómo reporto o bloqueo a alguien?",
+  "faqSafety1A": "Con «Reportar o bloquear», desde el chat, la sala de espera, el examen o los comentarios.",
+  "faqSafety2Q": "¿Qué pasa al bloquear a alguien?",
+  "faqSafety2A": "No volvéis a coincidir al buscar pareja, no veis vuestras propuestas, no podéis escribiros y se cancelan los exámenes pendientes entre vosotros.",
+  "faqSafety3Q": "¿Cómo desbloqueo a alguien?",
+  "faqSafety3A": "En Ajustes › Usuarios bloqueados.",
+  "faqSafety4Q": "¿Qué hacéis con un reporte?",
+  "faqSafety4A": "Lo revisamos en un máximo de 72 horas. Según la gravedad, avisamos a la persona, limitamos su cuenta o la damos de baja.",
+  "faqTopicTechnical": "Errores técnicos",
+  "faqTechnical1Q": "No oigo a mi compañero o no me oye",
+  "faqTechnical1A": "Comprueba que MirloTalk tiene permiso para usar el micrófono, sube el volumen y prueba con y sin auriculares. Si sigue igual, salid y volved a entrar.",
+  "faqTechnical2Q": "El examen no carga",
+  "faqTechnical2A": "La app descarga el audio y las fotos antes de empezar: comprueba tu conexión. Si el móvil va justo de espacio, prueba Ajustes › Almacenamiento.",
+  "faqTechnical3Q": "No me llega el código por correo",
+  "faqTechnical3A": "Mira en la carpeta de spam y espera un minuto antes de pedir otro. El código caduca a los 10 minutos.",
+  "faqTechnical4Q": "No me llega el recordatorio",
+  "faqTechnical4A": "Comprueba que las notificaciones de MirloTalk están permitidas en los ajustes del móvil y que el recordatorio está activado en Ajustes › Notificaciones.",
+  "faqTechnical5Q": "Algo no funciona",
+  "faqTechnical5A": "Escríbenos desde Ayuda › Enviar un mensaje a MirloTalk y cuéntanos qué estabas haciendo y qué móvil tienes.",
+  "faqTopicCommunity": "Normas de la comunidad",
+  "faqCommunity1Q": "¿Qué normas hay?",
+  "faqCommunity1A": "Trata a todo el mundo con respeto: nada de acoso, insultos, contenido sexual, odio, publicidad ni cuentas falsas. Están completas en los Términos de uso.",
+  "faqCommunity2Q": "¿Puedo pedirle el contacto a alguien?",
+  "faqCommunity2A": "Mejor no. No pidas ni compartas datos personales, y menos aún si eres menor de edad.",
+  "faqCommunity3Q": "¿Para qué es el chat?",
+  "faqCommunity3A": "Para acordar el examen. No lo uses para otras cosas.",
+  "faqCommunity4Q": "¿Qué edad hay que tener?",
+  "faqCommunity4A": "Al menos 16 años.",
+  "helpTitle": "Ayuda",
+  "helpRowHint": "Preguntas frecuentes y contacto",
+  "helpFaqSection": "PREGUNTAS FRECUENTES",
+  "recoverAccount": "Recuperar cuenta",
+  "contactMirlo": "Enviar un mensaje a MirloTalk",
+  "contactSubject": "Mensaje desde la app",
+  "recoverSubject": "Recuperar cuenta",
+  "recoverEmailTitle": "¿Entras con email?",
+  "recoverEmailBody": "Te enviamos un código por correo para crear una contraseña nueva.",
+  "recoverProviderTitle": "¿Entras con Google o Apple?",
+  "recoverProviderBody": "MirloTalk no tiene tu contraseña: recupera tu cuenta de Google o de Apple y vuelve a entrar con ella.",
+  "recoverOtherTitle": "¿Nada de esto funciona?",
+  "recoverOtherBody": "Escríbenos desde el correo de tu cuenta y te ayudamos. Una cuenta eliminada no se puede recuperar.",
+  "writeToUs": "Escribirnos",
+  "mailFallbackTitle": "Escríbenos",
+  "mailFallbackBody": "No hemos podido abrir tu app de correo. Escríbenos a esta dirección:",
+  "rateMirlo": "Valorar MirloTalk",
+  "rateMirloHint": "Cuéntalo en la tienda: nos ayuda mucho",
+  "linkOpenFailed": "No se ha podido abrir el enlace",
+  "aboutTitle": "Acerca de",
+  "aboutRowHint": "Cómo usarla, novedades y compartir",
+  "howToUse": "¿Cómo usar MirloTalk?",
+  "shareSection": "COMPARTIR",
+  "shareInstagram": "Compartir en Instagram",
+  "shareInstagramHint": "Copiamos el texto y abrimos Instagram para que lo pegues",
+  "shareX": "Compartir en X",
+  "shareWhatsApp": "Compartir en WhatsApp",
+  "shareMessage": "Practico la prueba oral de inglés por parejas con MirloTalk. ¡Pruébala!",
+  "shareCopied": "Texto copiado: pégalo en Instagram",
+  "whatsNew": "Qué hay de nuevo",
+  "whatsNewVersion": "EN ESTA VERSIÓN",
+  "whatsNew1": "Ajustes renovados: Cuenta, Apariencia, Notificaciones, Almacenamiento, Ayuda y Acerca de.",
+  "whatsNew2": "Elige el tamaño del texto en Ajustes › Apariencia.",
+  "whatsNew3": "Libera espacio borrando el material de los exámenes que ya hiciste.",
+  "whatsNew4": "Recibe una copia de tus datos por correo desde Ajustes › Cuenta.",
+  "whatsNew5": "Los chats se borran 30 días después del examen.",
+  "whatsNew6": "La hora del examen: cada día, la hora en que más gente busca pareja, con recordatorio opcional.",
+  "workWithUs": "Trabaja para MirloTalk",
+  "workWithUsBody": "MirloTalk es un proyecto pequeño. Ahora no hay vacantes abiertas, pero si quieres colaborar con traducciones, contenido de exámenes o desarrollo, escríbenos y cuéntanos qué te gustaría hacer.",
+  "workSubject": "Trabajar en MirloTalk",
+  "howTo1Title": "Busca pareja o propón un horario",
+  "howTo1Body": "En Mirlo, «Pareja» busca ahora a alguien de tu mismo nivel. Si no hay nadie, «Horario» publica una franja para que otra persona la reserve.",
+  "howTo2Title": "Reserva en la Agenda",
+  "howTo2Body": "En «Buscar horario» ves las propuestas de otras personas. «Reservar» crea el examen y abre un chat para ajustar la hora.",
+  "howTo3Title": "Confirma en el chat",
+  "howTo3Body": "En la pestaña Chat tienes tus exámenes. Desde ahí confirmáis, cambiáis la hora o canceláis, y poco antes aparece «Entrar a la sala».",
+  "howTo4Title": "Conoceos en la sala de espera",
+  "howTo4Body": "Antes del examen habláis un momento. Cuando los dos estáis listos, empieza.",
+  "howTo5Title": "Haz el examen",
+  "howTo5Body": "Un examinador virtual lee las preguntas de las cuatro partes y abre tu micrófono cuando te toca. Si acabas antes, pulsa «Terminado».",
+  "howTo6Title": "Daos opinión",
+  "howTo6Body": "Al final tenéis unos minutos para comentarlo y, si queréis, una valoración privada con rúbrica.",
+  "howTo7Title": "Practica cuando quieras",
+  "howTo7Body": "«Practicar con compañero simulado», en Mirlo, recorre un examen completo sin otra persona.",
+  "streakTitle": "Racha diaria",
+  "streakA11y": "{days, plural, =0{Racha diaria: todavía sin empezar} =1{Racha diaria: 1 día} other{Racha diaria: {days} días}}",
+  "@streakA11y": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "streakStart": "Termina hoy un examen con alguien para empezarla.",
+  "streakKeep": "Termina un examen con alguien cada día para alargarla.",
+  "streakFull": "¡Racha completa! Sigue cada día para mantenerla.",
+  "nextGoalsTitle": "Siguientes objetivos",
+  "languageTitle": "Idioma",
+  "languageFollowPhone": "Idioma del móvil",
+  "languageFollowPhoneHint": "Si la app no lo tiene, se muestra en inglés",
+  "languageLegalNote": "Los Términos de uso y la Política de privacidad solo están disponibles en inglés y en español.",
+  "nextGoalsIntro": "Lo que estamos preparando. Aún sin fechas: el orden puede cambiar.",
+  "goalVoicesTitle": "Voces y acentos reales",
+  "goalVoicesBody": "Un examinador grabado por personas reales, con distintos acentos del inglés.",
+  "goalPreferencesTitle": "Preferencias de pareja",
+  "goalPreferencesBody": "Si quieres, practica con personas de tu mismo género o de una edad parecida.",
+  "goalTeachersTitle": "Profesores habilitados",
+  "goalTeachersBody": "Profesores autorizados que dirigen tu examen y te dan feedback experto.",
+  "goalFormatsTitle": "Más formatos de examen",
+  "goalFormatsBody": "Práctica para otras pruebas orales internacionales de inglés.",
+  "goalExamsTitle": "300 exámenes por nivel",
+  "goalExamsBody": "Cientos de exámenes distintos en cada nivel, para que no repitas.",
+  "goalTrioTitle": "Exámenes en trío",
+  "goalTrioBody": "Pruebas orales con tres candidatos.",
+  "goalCustomTitle": "Más personalización",
+  "goalCustomBody": "Más temas, colores y sonidos para hacer tuya la app.",
+  "goalLanguagesTitle": "Otros idiomas",
+  "goalLanguagesBody": "Práctica oral para certificados de español, árabe, chino y más."
+}
