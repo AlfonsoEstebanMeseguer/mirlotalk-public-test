@@ -26,6 +26,7 @@ import '../../features/agenda/chat_screen.dart';
 import '../../features/chat/chats_screen.dart';
 import '../../features/exam/practice_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/home/mirlo_home.dart' show mirloPaletteProvider, mirloText;
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/settings/account_screen.dart';
@@ -214,7 +215,7 @@ class _TabsScaffold extends ConsumerWidget {
 /// scrolls under it. The selection is a soft pill that slides to the chosen tab
 /// on a spring (from wherever it is, so quick taps redirect it), and each tab
 /// answers the finger on touch-down.
-class GlassTabBar extends StatelessWidget {
+class GlassTabBar extends ConsumerWidget {
   const GlassTabBar({super.key, required this.index, required this.onSelect, required this.items, this.badges = const {}});
   final int index;
   final ValueChanged<int> onSelect;
@@ -224,62 +225,60 @@ class GlassTabBar extends StatelessWidget {
   final Map<int, int> badges;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(mirloPaletteProvider);
+    // The reference's bar (D-111): a dark floating capsule, the chosen tab in
+    // violet with a line under it that slides on a spring.
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-        child: Glass(
-          radius: 34,
-          blur: 30,
-          padding: const EdgeInsets.all(4),
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            color: p.tabBar,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: p.tabBorder),
+            boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 20, offset: Offset(0, 8))],
+          ),
           child: LayoutBuilder(builder: (context, box) {
             final slot = box.maxWidth / items.length;
             return Stack(children: [
               SpringValue(
                 value: index.toDouble(),
                 builder: (context, at, _) => PositionedDirectional(
-                  start: at * slot,
-                  width: slot,
-                  top: 0,
+                  start: at * slot + slot * 0.18,
+                  width: slot * 0.64,
                   bottom: 0,
-                  child: DecoratedBox(decoration: BoxDecoration(color: palette.brandSoft, borderRadius: BorderRadius.circular(30))),
+                  height: 4,
+                  child: DecoratedBox(decoration: BoxDecoration(color: p.tabActive, borderRadius: BorderRadius.circular(2))),
                 ),
               ),
               Row(children: [
                 for (final (i, (icon, iconOn, label)) in items.indexed)
                   Expanded(
                     child: Pressable(
-                        key: Key('tab-$i'),
-                        semanticLabel: (badges[i] ?? 0) > 0 ? '$label, ${context.l10n.unreadMessages(badges[i]!)}' : label,
-                        selected: i == index,
-                        pressedScale: 0.92,
-                        onTap: () => onSelect(i),
-                        child: SizedBox(
-                          height: 58,
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Stack(clipBehavior: Clip.none, children: [
-                              Icon(i == index ? iconOn : icon, size: 24, color: i == index ? palette.onBrandSoft : palette.textSecondary),
-                              if ((badges[i] ?? 0) > 0)
-                                PositionedDirectional(
-                                  end: -12,
-                                  top: -6,
-                                  child: ExcludeSemantics(child: UnreadBadge(key: Key('tab-badge-$i'), count: badges[i]!, size: 18)),
-                                ),
-                            ]),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              child: Text(label,
-                                  style: AppType.footnote.copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.1,
-                                      color: i == index ? palette.onBrandSoft : palette.textSecondary)),
+                      key: Key('tab-$i'),
+                      semanticLabel: (badges[i] ?? 0) > 0 ? '$label, ${context.l10n.unreadMessages(badges[i]!)}' : label,
+                      selected: i == index,
+                      pressedScale: 0.92,
+                      onTap: () => onSelect(i),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Stack(clipBehavior: Clip.none, children: [
+                          Icon(i == index ? iconOn : icon, size: 25, color: i == index ? p.tabActive : p.tabIcon),
+                          if ((badges[i] ?? 0) > 0)
+                            PositionedDirectional(
+                              end: -12,
+                              top: -6,
+                              child: ExcludeSemantics(child: UnreadBadge(key: Key('tab-badge-$i'), count: badges[i]!, size: 18)),
                             ),
-                          ]),
+                        ]),
+                        const SizedBox(height: 3),
+                        FittedBox(
+                          child: Text(label, style: mirloText(12.5, FontWeight.w600, i == index ? p.tabActive : p.muted)),
                         ),
+                      ]),
                     ),
                   ),
               ]),

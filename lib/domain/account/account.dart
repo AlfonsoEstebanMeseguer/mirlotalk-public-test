@@ -120,12 +120,16 @@ const termsVersion = '2026-12-01';
 /// Business error coming back from the server (stable code -> i18n key).
 class AppFailure implements Exception {
   /// A failure with the server's [code].
-  const AppFailure(this.code);
+  const AppFailure(this.code, {this.detail});
 
   /// The stable code (`username_taken`, `server_error`…) that `errorText` maps to a text.
   final String code;
+
+  /// What the provider said (e.g. Google's `clientConfigurationError`), shown
+  /// next to a sign-in failure so a broken setup can be told from bad luck.
+  final String? detail;
   @override
-  String toString() => 'AppFailure($code)';
+  String toString() => detail == null ? 'AppFailure($code)' : 'AppFailure($code: $detail)';
 }
 
 /// Validation shared by the form and the tests. Mirrors the DB constraints.

@@ -22,9 +22,10 @@ import '../../domain/exam/models.dart';
 import '../../domain/feedback/peer_rating.dart';
 import '../agenda/agenda_common.dart' show Pill, agendaClockProvider, showError;
 import '../home/home_screen.dart' show levelName, targetLevelProvider;
-import '../onboarding/onboarding_screen.dart' show languageName;
+import '../onboarding/onboarding_screen.dart' show languageName, spokenLanguages;
 import 'avatar/avatar_sheet.dart';
 import 'avatar/user_avatar.dart';
+import '../home/connected_streak.dart';
 import 'streak_line.dart';
 
 /// How many exams I have finished (0 offline).
@@ -166,6 +167,13 @@ class ProfileScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const StreakLine(),
+        // Days in a row the app was opened (2026-12-05), kept on the phone.
+        if (ref.watch(connectedStreakProvider) case final days when days > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text('🔥 ${l10n.homeConnectedDays(days)}',
+                key: const Key('connected-streak'), style: AppType.footnote.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w500)),
+          ),
         const SizedBox(height: 12),
         _FeedbackTile(summary: feedback),
         if (Features.recordings) ...recs.when(
@@ -262,7 +270,6 @@ class EditProfileSheet extends ConsumerStatefulWidget {
 }
 
 class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
-  static const _choices = ['es', 'en', 'ca', 'fr', 'it', 'de', 'pt'];
   late final _username = TextEditingController(text: widget.profile.username);
   late final Set<String> _langs = {...widget.profile.languages};
   late Level _level = widget.profile.targetLevel;
@@ -298,11 +305,16 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     final l10n = context.l10n;
     final palette = context.palette;
     final validName = Validators.username.hasMatch(_username.text.trim());
-    final langs = {..._choices, ...widget.profile.languages}.toList();
+    final langs = {...spokenLanguages, ...widget.profile.languages}.toList();
+    // The fields scroll; Save stays pinned under them (the language list is long).
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Text(l10n.editProfile, style: AppType.title2.copyWith(color: palette.textPrimary)),
           const SizedBox(height: 12),
           TextField(
@@ -331,8 +343,13 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
           Wrap(spacing: 8, children: [
             for (final lv in Level.values) Pill(label: lv.code, selected: _level == lv, onTap: () => setState(() => _level = lv)),
           ]),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _busy || !validName || _langs.isEmpty ? null : _save, child: Text(l10n.saveLabel)),
+              ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: FilledButton(onPressed: _busy || !validName || _langs.isEmpty ? null : _save, child: Text(l10n.saveLabel)),
+          ),
         ]),
       ),
     );

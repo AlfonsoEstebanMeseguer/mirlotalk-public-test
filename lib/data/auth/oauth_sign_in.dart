@@ -12,6 +12,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../core/config/env.dart';
+import '../../core/telemetry/telemetry.dart';
 import '../../domain/account/account.dart';
 
 /// Random nonce: the raw value goes to Supabase, its SHA-256 to the provider,
@@ -69,6 +70,7 @@ class OAuthSignIn {
   /// `provider_failed` (SDK/config) or `auth_failed` (Supabase rejected the token).
   Future<void> google() async {
     if (!googleAvailable) throw const AppFailure('provider_unavailable');
+    if (kIsWeb) return _googleWeb();
     try {
       await _ensureGoogle();
       final account = await GoogleSignIn.instance.authenticate();
@@ -83,13 +85,29 @@ class OAuthSignIn {
         accessToken: authz?.accessToken,
         nonce: _googleNonce,
       );
-    } on GoogleSignInException catch (e) {
-      throw AppFailure(switch (e.code) {
-        GoogleSignInExceptionCode.canceled || GoogleSignInExceptionCode.interrupted => 'sign_in_cancelled',
-        _ => 'provider_failed',
-      });
-    } on sb.AuthException {
-      throw const AppFailure('auth_failed');
+    } on GoogleSignInException catch (e, st) {
+      if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) {
+        throw const AppFailure('sign_in_cancelled');
+      }
+      // A setup problem (SHA-1, client id, consent screen) looks like this:
+      // report it and show its code instead of a bare "could not sign in".
+      Telemetry.instance.captureError(e, st, hint: 'google_sign_in');
+      throw AppFailure('provider_failed', detail: e.code.name);
+    } on sb.AuthException catch (e, st) {
+      Telemetry.instance.captureError(e, st, hint: 'google_id_token');
+      throw AppFailure('auth_failed', detail: e.code ?? e.statusCode);
+    }
+  }
+
+  /// On the web google_sign_in cannot hand out an ID token from a button of
+  /// ours, so Supabase runs Google's OAuth redirect and brings the user back
+  /// to this origin (it must be in Auth > URL Configuration > Redirect URLs).
+  Future<void> _googleWeb() async {
+    try {
+      await _client.auth.signInWithOAuth(sb.OAuthProvider.google, redirectTo: Uri.base.origin);
+    } on sb.AuthException catch (e, st) {
+      Telemetry.instance.captureError(e, st, hint: 'google_web');
+      throw AppFailure('auth_failed', detail: e.code ?? e.statusCode);
     }
   }
 

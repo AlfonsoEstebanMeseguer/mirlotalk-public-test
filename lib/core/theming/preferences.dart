@@ -89,9 +89,10 @@ class AppearanceController extends Notifier<({AppStyle style, AppAccent accent})
   @override
   ({AppStyle style, AppAccent accent}) build() {
     final prefs = ref.read(sharedPreferencesProvider);
-    final style = AppStyle.values.firstWhere((s) => s.name == prefs.getString(_styleKey), orElse: () => AppStyle.cristal);
-    final accent = AppAccent.values.firstWhere((a) => a.name == prefs.getString(_accentKey), orElse: () => AppAccent.cobalt);
-    return (style: style, accent: accent);
+    // One look only (2026-12-05, D-113): whatever was stored before.
+    prefs.remove(_styleKey);
+    prefs.remove(_accentKey);
+    return (style: AppStyle.cristal, accent: AppAccent.violet);
   }
 
   /// Applies [style] now and stores it for the next start.
@@ -142,3 +143,35 @@ class TextSizeController extends Notifier<AppTextSize> {
 
 /// The text size setting, watched by [SpeakingApp].
 final textSizeProvider = NotifierProvider<TextSizeController, AppTextSize>(TextSizeController.new);
+
+/// An on/off setting stored on the device under [_key], [_fallback] until set.
+/// Without preferences (some widget tests) it keeps the fallback in memory.
+class BoolPreference extends Notifier<bool> {
+  BoolPreference(this._key, this._fallback);
+  final String _key;
+  final bool _fallback;
+
+  @override
+  bool build() {
+    try {
+      return ref.read(sharedPreferencesProvider).getBool(_key) ?? _fallback;
+    } catch (_) {
+      return _fallback;
+    }
+  }
+
+  /// Sets it and remembers the choice.
+  Future<void> set(bool value) async {
+    state = value;
+    try {
+      await ref.read(sharedPreferencesProvider).setBool(_key, value);
+    } catch (_) {}
+  }
+}
+
+/// Settings > Sounds: the little sounds outside the exam (D-069). On by
+/// default; the haptics stay either way, and the exam beeps have their own switch.
+final uiSoundsOnProvider = NotifierProvider<BoolPreference, bool>(() => BoolPreference('ui_sounds_on', true));
+
+/// Settings > Notifications: the exam hour card on Mirlo (D-089). On by default.
+final examHourCardOnProvider = NotifierProvider<BoolPreference, bool>(() => BoolPreference('exam_hour_card_on', true));

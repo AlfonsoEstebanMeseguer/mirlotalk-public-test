@@ -508,21 +508,42 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(16, 26, 16, 8), child: Overline(text));
 }
 
-/// An iOS grouped list section: a [SectionHeader] above, the rows on one card
-/// with hairline separators indented past the leading icon, an optional
-/// [footer] below. Proximity does the grouping; no boxes inside boxes.
+/// The coloured rounded square behind a Settings row's icon, as on iOS: the
+/// colour tells the rows apart at a glance; the glyph is white.
+class SettingsIcon extends StatelessWidget {
+  const SettingsIcon(this.icon, this.color, {super.key});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(7.5)),
+        child: Icon(icon, size: 18, color: Colors.white),
+      );
+}
+
+/// An iOS inset grouped section, like the iPhone's Settings (2026-12-05,
+/// Alfonso's reference): the rows on one rounded card over the grouped
+/// background, hairline separators indented past the leading icon, a
+/// [SectionHeader] or, without one, a small gap above, an optional [footer]
+/// below. Proximity does the grouping; no boxes inside boxes.
 class GroupedSection extends StatelessWidget {
-  const GroupedSection({super.key, this.header, this.footer, required this.children, this.dividerIndent = 56});
+  const GroupedSection({super.key, this.header, this.footer, required this.children, this.dividerIndent = 60});
   final String? header;
   final String? footer;
   final List<Widget> children;
   final double dividerIndent;
 
+  /// The space above a section without a header.
+  static const gap = 22.0;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      if (header != null) SectionHeader(header!),
+      if (header != null) SectionHeader(header!) else const SizedBox(height: gap),
       Tile(
         padding: EdgeInsets.zero,
         child: Column(mainAxisSize: MainAxisSize.min, children: [

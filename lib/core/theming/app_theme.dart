@@ -52,7 +52,7 @@ ThemeData buildTheme(Brightness brightness, {bool highContrast = false, AppStyle
     outline: palette.overlay,
     outlineVariant: palette.border,
   );
-  // The platform's system font (SF Pro on iOS, Roboto on Android), see AppFonts.
+  // The platform's system font (SF Pro on iOS, Inter on Android and the web), see AppFonts.
   final base = ThemeData(useMaterial3: true, brightness: brightness, fontFamily: AppFonts.text);
   final text = base.textTheme.apply(bodyColor: palette.textPrimary, displayColor: palette.textPrimary);
   final capsule = spec.buttonShape;

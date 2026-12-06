@@ -1,9 +1,12 @@
 // One live session: lobby -> Parts 1-4 -> feedback, driven by the server.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/review_prompt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theming/palette.dart';
 import '../../core/voice/livekit_engine.dart';
@@ -116,12 +119,17 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           partnerLeft: session.partnerLeft,
           selfMuted: session.selfMuted,
           onToggleMute: session.toggleMute,
+          voiceLevels: session.levels,
+          micIssue: session.micIssue,
           onFinishTurn: session.finishTurn,
           onDebugSkip: kDebugMode ? () => session.skip().catchError((Object _) {}) : null,
           readerFiles: session.readerFiles,
           inCall: true,
           photoFiles: session.photoFiles,
-          onRate: (rating) => ref.read(sessionRepositoryProvider)!.rate(session.sessionId, rating),
+          onRate: (rating) async {
+            await ref.read(sessionRepositoryProvider)!.rate(session.sessionId, rating);
+            unawaited(maybeAskForReview(rating));
+          },
           onReport: session.partner == null || ref.read(safetyRepositoryProvider) == null
               ? null
               : (where) async {

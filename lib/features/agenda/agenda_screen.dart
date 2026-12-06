@@ -25,11 +25,11 @@ import '../../core/ui/text_scale.dart';
 import '../../core/ui/ui_sounds.dart';
 import '../../core/theming/preferences.dart';
 import '../../data/agenda/agenda_repository.dart';
-import '../../data/profile/profile_repository.dart';
 import '../../data/safety/safety_repository.dart';
 import '../../domain/agenda/agenda.dart';
 import '../../domain/exam/models.dart';
 import '../home/home_screen.dart' show levelName, targetLevelProvider;
+import '../home/mirlo_home.dart' show MirloHero, NextExamTile;
 import '../profile/avatar/user_avatar.dart';
 import '../safety/safety_sheet.dart';
 import 'accept_offer_sheet.dart';
@@ -130,15 +130,19 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         edgeOffset: MediaQuery.paddingOf(context).top,
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(
-              child: _Hero(
-                next: next,
-                me: me,
-                now: now,
-                loading: chats == null,
-                stats: (needsMe: buckets?.needsMe.length ?? 0, upcoming: buckets?.upcoming.length ?? 0, offers: offers?.length ?? 0),
+            // The same hero as Mirlo (2026-12-05), then the next exam.
+            if (ref.watch(agendaSummaryProvider) case final summary?) ...[
+              SliverToBoxAdapter(
+                child: MirloHero(
+                  key: const Key('agenda-hero'),
+                  summary: summary,
+                ),
               ),
-            ),
+              if (next != null)
+                SliverToBoxAdapter(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(AppSpace.screen, 26, AppSpace.screen, 0), child: NextExamTile(summary: summary)),
+                ),
+            ],
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.screen, 18, AppSpace.screen, 0),
@@ -209,295 +213,31 @@ String countdownText(AppLocalizations l10n, DateTime at, DateTime now) {
   return l10n.inDays((minutes / (24 * 60)).round());
 }
 
-// ----------------------------------------------------------------- Hero
-typedef _Stats = ({int needsMe, int upcoming, int offers});
+/// What the heroes show: the soonest meeting and the three counters; null
+/// without the agenda backend.
+typedef AgendaSummary = ({ChatSummary? next, String me, DateTime now, bool loading, int needsMe, int upcoming, int offers});
 
-/// The accent-coloured top of the Agenda: my name, the title, the next exam
-/// (when there is one) and three counters.
-class _Hero extends ConsumerWidget {
-  const _Hero({
-    required this.next,
-    required this.me,
-    required this.now,
-    required this.loading,
-    required this.stats,
-  });
-  final ChatSummary? next;
-  final String me;
-  final DateTime now;
-  final bool loading;
-  final _Stats stats;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final palette = context.palette;
-    final username = ref.watch(myProfileProvider.select((profile) => profile.value?.username));
-    final top = MediaQuery.paddingOf(context).top;
-    final ink = palette.onBrand;
-    final spec = context.styleSpec;
-    final hero = DecoratedBox(
-        decoration: spec.hero(palette),
-        child: Stack(children: [
-          // Two soft light blobs: depth without an image.
-          if (spec.heroBlobs) ...[
-            Positioned(right: -70, top: -50, child: _Blob(size: 220, color: ink.withValues(alpha: 0.10))),
-            Positioned(left: -60, bottom: -80, child: _Blob(size: 200, color: palette.roleB.withValues(alpha: 0.28))),
-          ],
-          Padding(
-            padding: EdgeInsets.fromLTRB(AppSpace.screen + 4, top + 18, AppSpace.screen + 4, 22),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    // Only the username, exactly as written: no "Hello" and no
-                    // "Your agenda" title (D-107).
-                    if (username != null)
-                      Row(children: [
-                        Icon(AppIcons.wave, size: 20, color: ink.withValues(alpha: 0.9)),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Semantics(
-                            header: true,
-                            child: Text(username, key: const Key('hero-username'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title2.copyWith(color: ink, fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ]),
-                  ]),
-                ),
-                const SizedBox(width: 12),
-                const Pico(size: 64, mood: PicoMood.wave, cycles: 2),
-              ]),
-              const SizedBox(height: 16),
-              // Nothing booked: just the counters (booking is "Find a slot"
-              // below, proposing is in Mirlo).
-              if (loading) ...[
-                const _HeroSkeleton(),
-                const SizedBox(height: 14),
-              ] else if (next != null) ...[
-                _NextExamCard(chat: next!, me: me, now: now),
-                const SizedBox(height: 14),
-              ],
-              Row(children: [
-                Expanded(child: _HeroStat(value: stats.needsMe, label: l10n.statPending, icon: AppIcons.bell)),
-                const SizedBox(width: 8),
-                Expanded(child: _HeroStat(value: stats.upcoming, label: l10n.statUpcoming, icon: AppIcons.calendarCheck)),
-                const SizedBox(width: 8),
-                Expanded(child: _HeroStat(value: stats.offers, label: l10n.statOffers, icon: AppIcons.calendarPlus)),
-              ]),
-            ]),
-          ),
-        ]),
-      );
-    final corners = BorderRadius.vertical(bottom: Radius.circular(spec.heroRadius));
-    // Neumorphism casts its shadow outside the hero: the shadow around, the content clipped.
-    final shadows = spec.hero(palette).boxShadow;
-    if (shadows != null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: DecoratedBox(
-          decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
-          child: ClipRRect(borderRadius: corners, child: hero),
-        ),
-      );
-    }
-    final clipped = ClipRRect(borderRadius: corners, child: hero);
-    return spec.frost(radius: 0, child: clipped);
-  }
-}
-
-class _Blob extends StatelessWidget {
-  const _Blob({required this.size, required this.color});
-  final double size;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)])),
-        ),
-      );
-}
-
-/// A translucent white panel on the hero.
-class _HeroPanel extends StatelessWidget {
-  const _HeroPanel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.onTap, this.strong = false});
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-  final bool strong;
-  @override
-  Widget build(BuildContext context) {
-    final ink = context.palette.onBrand;
-    final panel = DecoratedBox(
-      decoration: BoxDecoration(
-        color: ink.withValues(alpha: strong ? 0.16 : 0.12),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: ink.withValues(alpha: 0.28)),
-      ),
-      child: Padding(padding: padding, child: child),
-    );
-    return onTap == null ? panel : Pressable(onTap: onTap, pressedScale: 0.98, child: panel);
-  }
-}
-
-class _HeroSkeleton extends StatelessWidget {
-  const _HeroSkeleton();
-  @override
-  Widget build(BuildContext context) => const _HeroPanel(child: SizedBox(height: 132));
-}
-
-/// The next exam, big: when (day, time, countdown), with whom, where it stands
-/// and the action of the moment (enter, confirm or open the chat).
-class _NextExamCard extends ConsumerWidget {
-  const _NextExamCard({required this.chat, required this.me, required this.now});
-  final ChatSummary chat;
-  final String me;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final palette = context.palette;
-    final ink = palette.onBrand;
-    final meeting = chat.meeting;
-    final name = chat.partnerName ?? l10n.deletedUser;
-    final canEnter = AgendaRules.canEnter(meeting, now);
-    final needsMe = meeting.status == MeetingStatus.pending && !meeting.confirmedBy(me) && chat.partnerId != null;
-    final partnerOk = meeting.creatorId == me ? meeting.acceptorConfirmed : meeting.creatorConfirmed;
-    final white = FilledButton.styleFrom(
-      minimumSize: const Size(0, 46),
-      backgroundColor: ink,
-      foregroundColor: palette.brand,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-    );
-    return _HeroPanel(
-      key: const Key('agenda-next'),
-      strong: true,
-      onTap: () => openChat(context, ref, chat.chatId),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text(l10n.nextExamLabel, style: AppType.overline.copyWith(color: ink.withValues(alpha: 0.85)))),
-          DecoratedBox(
-            decoration: ShapeDecoration(color: ink, shape: const StadiumBorder()),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              child: Text(meeting.level.code, style: AppType.footnote.copyWith(fontWeight: FontWeight.w800, color: palette.level(meeting.level))),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(hm(meeting.scheduledAt), style: AppType.timerXl.copyWith(fontSize: 54, height: 1, color: ink)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(dayWord(context, meeting.scheduledAt, now), style: AppType.headline.copyWith(color: ink)),
-                Row(children: [
-                  Icon(AppIcons.countdown, size: 14, color: ink.withValues(alpha: 0.85)),
-                  const SizedBox(width: 4),
-                  Flexible(child: Text(countdownText(l10n, meeting.scheduledAt, now), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.footnote.copyWith(color: ink.withValues(alpha: 0.85)))),
-                ]),
-              ]),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 14),
-        Row(children: [
-          DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ink, width: 2)),
-            child: UserAvatar(name: name, userId: chat.partnerId, avatarKey: chat.partnerAvatarKey, size: 36),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l10n.withName(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.headline.copyWith(color: ink)),
-              const SizedBox(height: 2),
-              Row(children: [
-                _Tick(label: l10n.you, ok: meeting.confirmedBy(me)),
-                const SizedBox(width: 6),
-                Flexible(child: _Tick(label: name, ok: partnerOk)),
-              ]),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          if (canEnter)
-            FilledButton(key: const Key('hero-enter'), style: white, onPressed: () => enterMeeting(context, ref, meeting), child: Text(l10n.enterRoom))
-          else if (needsMe)
-            FilledButton(
-              key: const Key('hero-confirm'),
-              style: white,
-              onPressed: () async {
-                try {
-                  await ref.read(agendaRepositoryProvider)!.confirm(meeting.id);
-                  refreshAgenda(ref);
-                } catch (e) {
-                  if (context.mounted) showError(context, e);
-                }
-              },
-              child: Text(l10n.confirmLabel),
-            )
-          else
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: ink.withValues(alpha: 0.18), shape: BoxShape.circle),
-              child: Icon(AppIcons.chat, color: ink, size: 20),
-            ),
-        ]),
-      ]),
-    );
-  }
-}
-
-/// "You ✓" / "marta ·": who has confirmed, on the hero.
-class _Tick extends StatelessWidget {
-  const _Tick({required this.label, required this.ok});
-  final String label;
-  final bool ok;
-  @override
-  Widget build(BuildContext context) {
-    final ink = context.palette.onBrand;
-    return DecoratedBox(
-      decoration: ShapeDecoration(color: ink.withValues(alpha: ok ? 0.24 : 0.1), shape: const StadiumBorder()),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ok ? AppIcons.check : AppIcons.clock, size: 11, color: ink),
-          const SizedBox(width: 4),
-          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.footnote.copyWith(fontSize: 12, color: ink, fontWeight: FontWeight.w600))),
-        ]),
-      ),
-    );
-  }
-}
-
-class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.value, required this.label, required this.icon});
-  final int value;
-  final String label;
-  final IconData icon;
-  @override
-  Widget build(BuildContext context) {
-    final ink = context.palette.onBrand;
-    return _HeroPanel(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
-      child: Row(children: [
-        Icon(icon, size: 16, color: ink.withValues(alpha: 0.85)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$value', style: AppType.title2.copyWith(color: ink, height: 1.1, fontFeatures: const [FontFeature.tabularFigures()])),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.footnote.copyWith(fontSize: 11, color: ink.withValues(alpha: 0.85))),
-          ]),
-        ),
-      ]),
-    );
-  }
-}
+/// See [AgendaSummary]. Moves with the agenda clock (countdowns).
+final agendaSummaryProvider = Provider.autoDispose<AgendaSummary?>((ref) {
+  final repo = ref.watch(agendaRepositoryProvider);
+  if (repo == null) return null;
+  final chats = ref.watch(chatsProvider).value;
+  final offers = ref.watch(myOffersProvider).value;
+  ref.watch(agendaLiveProvider);
+  ref.watch(agendaTickProvider);
+  final now = ref.watch(agendaClockProvider)();
+  final buckets = chats == null ? null : AgendaBuckets.of(chats, repo.me, now);
+  final next = buckets == null ? null : ([...buckets.needsMe, ...buckets.upcoming]..sort((a, b) => a.meeting.scheduledAt.compareTo(b.meeting.scheduledAt))).firstOrNull;
+  return (
+    next: next,
+    me: repo.me,
+    now: now,
+    loading: chats == null,
+    needsMe: buckets?.needsMe.length ?? 0,
+    upcoming: buckets?.upcoming.length ?? 0,
+    offers: offers?.length ?? 0,
+  );
+});
 
 // ----------------------------------------------------------------- Week strip
 /// Seven days from today: weekday, date and a dot per meeting. A day opens

@@ -2,8 +2,11 @@
 // the user searches, gets a partner, sends a message or proposes a time.
 // Bundled WAVs from Kenney's CC0 "Interface Sounds" pack
 // (scripts/content/kenney_sounds.py, D-083), one preloaded player each so the
-// sound lands with the finger. Ambient session: it mixes with the user's music
-// and respects the silent switch; never used during a call or the exam.
+// sound lands with the finger. It mixes with the user's music; never used
+// during a call or the exam. Since 2026-12-05 iOS plays them like Android
+// (Alfonso: they sounded worse on the iPhone): a playback session that mixes
+// with others, so the ring/silent switch no longer swallows them. Settings >
+// Sounds turns them off (the haptics stay).
 import 'dart:io' show Platform;
 
 import 'package:audio_session/audio_session.dart';
@@ -11,6 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+
+import '../theming/preferences.dart';
 
 /// The feedback sounds outside the exam.
 ///
@@ -33,9 +38,12 @@ class SilentUiSounds implements UiSounds {
   void play(UiSound sound) => played.add(sound);
 }
 
-/// The bundled sounds, one preloaded player each, in an ambient audio session
-/// that mixes with the user's music and respects the silent switch.
+/// The bundled sounds, one preloaded player each, in an audio session that
+/// mixes with the user's music. [soundOn] is read on every play (Settings >
+/// Sounds); the haptic tap plays either way.
 class AssetUiSounds implements UiSounds {
+  AssetUiSounds({bool Function()? soundOn}) : _soundOn = soundOn ?? (() => true);
+  final bool Function() _soundOn;
   final _players = <UiSound, AudioPlayer>{};
   Future<void>? _ready;
 
@@ -50,8 +58,8 @@ class AssetUiSounds implements UiSounds {
     UiSound.error: 'assets/sounds/ui_error.wav',
   };
 
-  static const _ambient = AudioSessionConfiguration(
-    avAudioSessionCategory: AVAudioSessionCategory.ambient,
+  static const _session = AudioSessionConfiguration(
+    avAudioSessionCategory: AVAudioSessionCategory.playback,
     avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.mixWithOthers,
     androidAudioAttributes: _attributes,
     androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
@@ -79,14 +87,14 @@ class AssetUiSounds implements UiSounds {
   @override
   void play(UiSound sound) {
     _haptic(sound);
-    _play(sound);
+    if (_soundOn()) _play(sound);
   }
 
   /// Plays [sound] in the ambient session; never throws.
   Future<void> _play(UiSound sound) async {
     try {
       // The reader sets a spoken session for the exam: back to ambient here.
-      await (await AudioSession.instance).configure(_ambient);
+      await (await AudioSession.instance).configure(_session);
       warmUp();
       await _ready;
       final player = _players[sound];
@@ -117,4 +125,6 @@ class AssetUiSounds implements UiSounds {
 bool get _underTest => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
 /// Overridden in tests; silent under `flutter test` (no audio plugin there).
-final uiSoundsProvider = Provider<UiSounds>((ref) => _underTest ? SilentUiSounds() : (AssetUiSounds()..warmUp()));
+final uiSoundsProvider = Provider<UiSounds>(
+  (ref) => _underTest ? SilentUiSounds() : (AssetUiSounds(soundOn: () => ref.read(uiSoundsOnProvider))..warmUp()),
+);

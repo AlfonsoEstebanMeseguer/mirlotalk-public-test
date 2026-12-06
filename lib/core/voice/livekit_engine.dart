@@ -15,6 +15,10 @@ class LiveKitEngine implements VoiceService {
   final _conn = StreamController<VoiceConnection>.broadcast();
   final _can = StreamController<bool>.broadcast();
   final _speakers = StreamController<Set<String>>.broadcast();
+  final _levels = StreamController<Map<String, double>>.broadcast();
+  final _issue = StreamController<MicIssue?>.broadcast();
+  Timer? _levelTimer;
+  Map<String, double> _lastLevels = const {};
   lk.Room? _room;
   lk.EventsListener<lk.RoomEvent>? _listener;
   bool _serverAllows = false;
@@ -26,6 +30,10 @@ class LiveKitEngine implements VoiceService {
   Stream<bool> get canSpeak => _can.stream;
   @override
   Stream<Set<String>> get activeSpeakers => _speakers.stream;
+  @override
+  Stream<Map<String, double>> get audioLevels => _levels.stream;
+  @override
+  Stream<MicIssue?> get micIssue => _issue.stream;
 
   /// iOS session for the whole room (D-048). In its automatic mode LiveKit
   /// follows the WebRTC engine: playback-only when nobody may speak and
@@ -74,8 +82,26 @@ class LiveKitEngine implements VoiceService {
       });
     await room.connect(url, token);
     _conn.add(VoiceConnection.connected);
+    // LiveKit keeps each participant's level (the server's speaker updates,
+    // the local one included); sampled ten times a second, sent on change.
+    _levelTimer = Timer.periodic(const Duration(milliseconds: 100), (_) => _sampleLevels());
     await _applyPermission(room.localParticipant?.permissions.canPublish ?? false);
   }
+
+  void _sampleLevels() {
+    final room = _room;
+    if (room == null) return;
+    final levels = <String, double>{
+      if (room.localParticipant case final me?) me.identity: me.audioLevel,
+      for (final p in room.remoteParticipants.values) p.identity: p.audioLevel,
+    };
+    if (_sameLevels(levels, _lastLevels)) return;
+    _lastLevels = levels;
+    _levels.add(levels);
+  }
+
+  static bool _sameLevels(Map<String, double> a, Map<String, double> b) =>
+      a.length == b.length && a.entries.every((e) => (b[e.key] ?? -1) == e.value);
 
   /// Mirrors the server's microphone permission ([canPublish]) and applies it.
   Future<void> _applyPermission(bool canPublish) async {
@@ -88,11 +114,28 @@ class LiveKitEngine implements VoiceService {
   /// themselves; when the server revokes, LiveKit unpublishes the track and this
   /// just keeps the local state in sync.
   Future<void> _syncMic() async {
+    final open = _serverAllows && !_selfMuted;
+    final me = _room?.localParticipant;
+    if (me == null) return;
     try {
-      await _room?.localParticipant?.setMicrophoneEnabled(_serverAllows && !_selfMuted);
-    } catch (_) {
-      // Missing OS permission: the UI shows the mic as closed; the exam goes on.
+      await me.setMicrophoneEnabled(open);
+      // Enabled but nothing published: no input device answered.
+      if (open && me.audioTrackPublications.isEmpty) {
+        _issue.add(MicIssue.noDevice);
+      } else if (open) {
+        _issue.add(null);
+      }
+    } catch (e) {
+      // The exam goes on; the screen warns the user instead of staying mute.
+      if (open) _issue.add(_issueOf(e));
     }
+  }
+
+  /// Permission refusals name themselves (NotAllowedError, "permission");
+  /// anything else is taken as a missing or busy device.
+  static MicIssue _issueOf(Object e) {
+    final text = e.toString().toLowerCase();
+    return text.contains('permission') || text.contains('notallowed') || text.contains('denied') ? MicIssue.noPermission : MicIssue.noDevice;
   }
 
   @override
@@ -103,6 +146,9 @@ class LiveKitEngine implements VoiceService {
 
   @override
   Future<void> leave() async {
+    _levelTimer?.cancel();
+    _levelTimer = null;
+    _lastLevels = const {};
     await _listener?.dispose();
     _listener = null;
     final room = _room;

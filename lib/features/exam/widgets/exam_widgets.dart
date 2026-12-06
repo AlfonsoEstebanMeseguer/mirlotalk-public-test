@@ -5,7 +5,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +17,7 @@ import '../../../core/theming/tokens.dart';
 import '../../../core/ui/app_sheet.dart';
 import '../../../core/ui/kit.dart';
 import '../../../core/ui/motion.dart';
+import '../../../core/voice/voice_service.dart' show micHeardLevel;
 import '../../../data/content/content_repository.dart';
 import '../../../data/profile/avatar_repository.dart' show AvatarSource;
 import '../../../domain/exam/models.dart';
@@ -280,10 +281,14 @@ class ParticipantInfo {
 /// One candidate pill (64 high): avatar, "You · A", mic state. The speaker gets
 /// a 2 px border in their role colour and a voice ring; the muted one fades to 45 %.
 class CandidatePill extends StatelessWidget {
-  const CandidatePill({super.key, required this.info, required this.active, required this.micOn, this.status});
+  const CandidatePill({super.key, required this.info, required this.active, required this.micOn, this.status, this.level});
   final ParticipantInfo info;
   final bool active;
   final bool micOn;
+
+  /// This candidate's live voice level (0..1) in a call; null offline, where
+  /// the ring just breathes while it is their turn.
+  final ValueListenable<double>? level;
 
   /// Overrides the mic wording ("Escucha" while the other one has the turn).
   final String? status;
@@ -314,6 +319,7 @@ class CandidatePill extends StatelessWidget {
           child: Row(children: [
             _VoiceRing(
               active: active && micOn,
+              level: micOn ? level : null,
               color: role,
               child: UserAvatar(
                 name: info.name,
@@ -330,7 +336,17 @@ class CandidatePill extends StatelessWidget {
                 Text(l10n.roleLabel(name, info.role.code),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.headline.copyWith(color: palette.textPrimary)),
                 Row(children: [
-                  Icon(micOn ? AppIcons.mic : AppIcons.micOff, size: 13, color: micOn ? role : palette.textTertiary),
+                  // While they are heard, the mic turns into moving bars (both
+                  // phones see it: the speaker knows they are coming through).
+                  if (micOn && level != null)
+                    ValueListenableBuilder<double>(
+                      valueListenable: level!,
+                      builder: (_, v, _) => v > micHeardLevel
+                          ? SizedBox(width: 13, child: VoiceBars(key: Key('voice-bars-${info.role.code}'), active: true, color: role, height: 12, bars: 3))
+                          : Icon(AppIcons.mic, size: 13, color: role),
+                    )
+                  else
+                    Icon(micOn ? AppIcons.mic : AppIcons.micOff, size: 13, color: micOn ? role : palette.textTertiary),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(state,
@@ -348,13 +364,16 @@ class CandidatePill extends StatelessWidget {
   }
 }
 
-/// A soft ring breathing around the speaker's avatar (a fixed border with
-/// reduced motion). Without the audio level it breathes at a calm pace.
+/// A soft ring around the speaker's avatar. In a call it follows the real
+/// voice [level]: thicker and brighter the louder they are, gone in silence.
+/// Without a level it breathes at a calm pace while [active] (a fixed border
+/// with reduced motion).
 class _VoiceRing extends StatefulWidget {
-  const _VoiceRing({required this.active, required this.color, required this.child});
+  const _VoiceRing({required this.active, required this.color, required this.child, this.level});
   final bool active;
   final Color color;
   final Widget child;
+  final ValueListenable<double>? level;
   @override
   State<_VoiceRing> createState() => _VoiceRingState();
 }
@@ -391,6 +410,29 @@ class _VoiceRingState extends State<_VoiceRing> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
+    final level = widget.level;
+    if (level != null) {
+      return ValueListenableBuilder<double>(
+        valueListenable: level,
+        child: widget.child,
+        builder: (context, v, child) {
+          // Speech rarely passes 0.5: stretch it so a normal voice fills the ring.
+          final t = v <= micHeardLevel ? 0.0 : (v * 2).clamp(0.0, 1.0);
+          return AnimatedContainer(
+            key: const Key('voice-ring-live'),
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: widget.color.withValues(alpha: t == 0 ? 0 : 0.45 + 0.55 * t), width: 2),
+              boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.45 * t), blurRadius: 3 + 12 * t, spreadRadius: 3 * t)],
+            ),
+            child: child,
+          );
+        },
+      );
+    }
     if (!widget.active) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
@@ -410,10 +452,25 @@ class _VoiceRingState extends State<_VoiceRing> with SingleTickerProviderStateMi
 
 /// A and B side by side. In single-turn parts the active one takes 2/3 of the width.
 class CandidateStrip extends StatelessWidget {
-  const CandidateStrip({super.key, required this.a, required this.b, required this.activeA, required this.activeB, required this.micA, required this.micB, this.statusA, this.statusB});
+  const CandidateStrip({
+    super.key,
+    required this.a,
+    required this.b,
+    required this.activeA,
+    required this.activeB,
+    required this.micA,
+    required this.micB,
+    this.statusA,
+    this.statusB,
+    this.levelA,
+    this.levelB,
+  });
   final ParticipantInfo a, b;
   final bool activeA, activeB, micA, micB;
   final String? statusA, statusB;
+
+  /// Live voice levels in a call (see [CandidatePill.level]).
+  final ValueListenable<double>? levelA, levelB;
 
   @override
   Widget build(BuildContext context) {
@@ -428,14 +485,14 @@ class CandidateStrip extends StatelessWidget {
           duration: AppMotion.smooth,
           curve: AppMotion.curve,
           width: unit * flexA,
-          child: CandidatePill(info: a, active: activeA, micOn: micA, status: statusA),
+          child: CandidatePill(info: a, active: activeA, micOn: micA, status: statusA, level: levelA),
         ),
         const SizedBox(width: gap),
         AnimatedContainer(
           duration: AppMotion.smooth,
           curve: AppMotion.curve,
           width: unit * flexB,
-          child: CandidatePill(info: b, active: activeB, micOn: micB, status: statusB),
+          child: CandidatePill(info: b, active: activeB, micOn: micB, status: statusB, level: levelB),
         ),
       ]);
     });

@@ -34,7 +34,6 @@ class AppearancePicker extends ConsumerWidget {
       AppAccent.violet: l10n.accentViolet,
       AppAccent.rose: l10n.accentRose,
       AppAccent.amber: l10n.accentAmber,
-      AppAccent.graphite: l10n.accentGraphite,
     };
     void sound() => ref.read(uiSoundsProvider).play(UiSound.toggle);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

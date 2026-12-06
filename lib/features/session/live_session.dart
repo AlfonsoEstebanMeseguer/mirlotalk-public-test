@@ -116,6 +116,13 @@ class LiveSession extends ChangeNotifier implements ExamControlHandle {
   /// Who is talking now (LiveKit identities = user ids).
   Set<String> speakers = const {};
 
+  /// How loud each of us is, many times a second: a notifier of its own so
+  /// the levels repaint the rings without rebuilding the whole exam.
+  final levels = ValueNotifier<VoiceLevels>((me: 0, partner: 0));
+
+  /// Why my open microphone cannot be heard; null while it works.
+  MicIssue? micIssue;
+
   StreamSubscription<SessionRow>? _rowSub;
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _ticker;
@@ -157,6 +164,12 @@ class LiveSession extends ChangeNotifier implements ExamControlHandle {
       _talk.speakers(ids, clock.nowMs());
       _set(() => speakers = ids);
     }));
+    _subs.add(_voice.audioLevels.listen((byId) {
+      if (_disposed) return;
+      final partnerId = myRole == null ? null : row?.userOf(myRole!.other);
+      levels.value = (me: byId[myUserId] ?? 0, partner: partnerId == null ? 0 : byId[partnerId] ?? 0);
+    }));
+    _subs.add(_voice.micIssue.listen((issue) => _set(() => micIssue = issue)));
     try {
       final sent = clock.nowMs() - clock.offsetMs;
       final join = await _repo.join(sessionId, contentVersion: _contentVersion);
@@ -389,6 +402,7 @@ class LiveSession extends ChangeNotifier implements ExamControlHandle {
       unawaited(subscription.cancel());
     }
     unawaited(_voice.leave());
+    levels.dispose();
     super.dispose();
   }
 }

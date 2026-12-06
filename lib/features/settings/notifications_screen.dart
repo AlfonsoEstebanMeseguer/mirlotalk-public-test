@@ -8,13 +8,14 @@ import '../../core/config/env.dart';
 import '../../core/config/features.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theming/palette.dart';
+import '../../core/theming/preferences.dart';
 import '../../core/theming/tokens.dart';
 import '../../core/ui/kit.dart';
 import '../../core/ui/ui_sounds.dart';
 import '../../data/auth/auth_repository.dart';
 import '../agenda/agenda_common.dart' show hm;
 import '../exam_hour/exam_hour.dart';
-import '../exam_hour/exam_hour_card.dart' show turnOnExamHourReminder;
+import '../exam_hour/exam_hour_card.dart' show examHourCardSnoozeProvider, turnOnExamHourReminder;
 import '../exam_hour/exam_hour_reminder.dart';
 
 /// The Notifications screen (see the file header).
@@ -32,7 +33,7 @@ class NotificationsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.notificationsSection)),
       body: ListView(padding: const EdgeInsets.all(AppSpace.screen), children: [
         if (reminder) ...[
-          const GroupedSection(children: [ExamHourReminderSwitch()]),
+          const GroupedSection(children: [ExamHourReminderSwitch(), _ExamHourCardSwitch()]),
           Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 0), child: Text(l10n.examHourReminderLocal, style: hint)),
         ],
         GroupedSection(children: [
@@ -70,6 +71,30 @@ class ExamHourReminderSwitch extends ConsumerWidget {
       onChanged: (on) {
         ref.read(uiSoundsProvider).play(UiSound.toggle);
         on ? turnOnExamHourReminder(context, ref) : ref.read(examHourReminderProvider.notifier).set(false);
+      },
+    );
+  }
+}
+
+/// Whether Mirlo shows the exam hour card at all (its × only hides it until
+/// the window ends).
+class _ExamHourCardSwitch extends ConsumerWidget {
+  const _ExamHourCardSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    return SwitchListTile(
+      key: const Key('settings-exam-hour-card'),
+      secondary: Icon(AppIcons.agenda, color: palette.textSecondary),
+      title: Text(l10n.examHourCardSetting),
+      subtitle: Text(l10n.examHourCardSettingHint, style: AppType.footnote.copyWith(color: palette.textTertiary, fontWeight: FontWeight.w400)),
+      value: ref.watch(examHourCardOnProvider),
+      onChanged: (on) {
+        ref.read(uiSoundsProvider).play(UiSound.toggle);
+        ref.read(examHourCardOnProvider.notifier).set(on);
+        if (on) ref.read(examHourCardSnoozeProvider.notifier).set(null);
       },
     );
   }

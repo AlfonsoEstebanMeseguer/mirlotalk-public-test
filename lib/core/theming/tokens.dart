@@ -1,23 +1,21 @@
 // "Cristal" tokens besides colour (docs/design/apple-redesign.md §1, §3): the
-// system font for the UI (SF Pro on iOS, Roboto on Android) with tracking and
-// leading that change with size, Newsreader for what the examiner says, Caveat
+// system font for the UI (SF Pro on iOS, Inter on Android and the web) with
+// tracking and leading that change with size, the same sans for what the
+// examiner says (no serif since 2026-12-05: it read as "AI-styled"), Caveat
 // for the Part 3 sticky notes, and tabular digits for clocks.
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 /// Font families. The UI uses the platform's system font: SF Pro on Apple
 /// platforms (the Text cut below 20 pt and the Display cut from 20 pt, as
-/// Apple's optical sizes do) and Roboto elsewhere. Newsreader and Caveat are
-/// bundled (pubspec.yaml).
+/// Apple's optical sizes do) and Inter elsewhere, the open face closest to
+/// SF. Inter and Caveat are bundled (pubspec.yaml).
 abstract final class AppFonts {
-  static bool get _apple => defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
 
   /// The system font for text below 20 pt.
-  static String get text => _apple ? 'CupertinoSystemText' : 'Roboto';
+  static String get text => 'Figtree'; // the Mirlo face everywhere (D-113)
 
   /// The system font for text from 20 pt.
-  static String get display => _apple ? 'CupertinoSystemDisplay' : 'Roboto';
-  static const serif = 'Newsreader';
+  static String get display => 'Figtree';
   static const hand = 'Caveat';
 }
 
@@ -34,8 +32,8 @@ abstract final class AppType {
   static final subhead = TextStyle(fontFamily: AppFonts.text, fontSize: 14, height: 19 / 14, fontWeight: FontWeight.w400, letterSpacing: -0.1);
   static final footnote = TextStyle(fontFamily: AppFonts.text, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400, letterSpacing: 0);
   static final overline = TextStyle(fontFamily: AppFonts.text, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, letterSpacing: 0.6);
-  static const question = TextStyle(fontFamily: AppFonts.serif, fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w500, letterSpacing: -0.1);
-  static const questionSmall = TextStyle(fontFamily: AppFonts.serif, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic);
+  static final question = TextStyle(fontFamily: AppFonts.text, fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w500, letterSpacing: -0.2);
+  static final questionSmall = TextStyle(fontFamily: AppFonts.text, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500, letterSpacing: -0.1);
   static final timer =
       TextStyle(fontFamily: AppFonts.display, fontSize: 28, height: 32 / 28, fontWeight: FontWeight.w600, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]);
   static final timerXl =

@@ -12,6 +12,7 @@ import '../../core/config/features.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theming/palette.dart';
 import '../../core/telemetry/analytics_consent.dart';
+import '../../core/theming/preferences.dart';
 import '../../core/theming/tokens.dart';
 import '../../core/ui/app_sheet.dart';
 import '../../core/ui/kit.dart';
@@ -21,6 +22,8 @@ import '../../data/account/account_repository.dart';
 import '../../data/auth/auth_repository.dart';
 import '../../domain/account/account.dart';
 import '../legal/legal_screen.dart' show LegalDoc, LegalDocAsset;
+import '../../data/profile/profile_repository.dart';
+import '../profile/avatar/user_avatar.dart';
 import 'language_screen.dart' show currentLanguageName;
 
 /// The Settings screen (see the file header).
@@ -32,8 +35,20 @@ class SettingsScreen extends ConsumerWidget {
     final palette = context.palette;
     final l10n = context.l10n;
     final signedIn = ref.watch(authUserProvider).value != null;
-    Widget chevron() => Icon(AppIcons.caretRight, size: 16, color: palette.textTertiary);
-    final hint = AppType.footnote.copyWith(color: palette.textTertiary, fontWeight: FontWeight.w400);
+    Widget chevronIcon() => Icon(AppIcons.caretRight, size: 16, color: palette.textTertiary);
+    final value = AppType.body.copyWith(color: palette.textTertiary);
+    // One row as on the iPhone: a coloured icon, the title, an optional value
+    // in grey, and the chevron when it opens a screen.
+    Widget row(Key key, IconData icon, Color color, String title, {String? trailing, VoidCallback? onTap, bool chevron = true}) => ListTile(
+          key: key,
+          leading: SettingsIcon(icon, color),
+          title: Text(title),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (trailing != null) Text(trailing, style: value),
+            if (chevron) ...[const SizedBox(width: 6), chevronIcon()],
+          ]),
+          onTap: onTap,
+        );
     return LargeTitleList(
       title: l10n.settingsTitle,
       children: [
@@ -41,112 +56,50 @@ class SettingsScreen extends ConsumerWidget {
           SectionHeader(l10n.account),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l10n.needsBackend, style: AppType.body.copyWith(color: palette.textSecondary))),
         ] else
-          GroupedSection(children: [
-            ListTile(
-              key: const Key('settings-account'),
-              leading: Icon(AppIcons.profile, color: palette.textSecondary),
-              title: Text(l10n.accountTitle),
-              subtitle: Text(l10n.accountRowHint, style: hint),
-              trailing: chevron(),
-              onTap: () => context.push('/settings/account'),
-            ),
-          ]),
+          const GroupedSection(children: [_ProfileRow()]),
         GroupedSection(children: [
-          ListTile(
-            key: const Key('settings-appearance'),
-            leading: Icon(AppIcons.paintBrush, color: palette.textSecondary),
-            title: Text(l10n.appearanceTitle),
-            subtitle: Text(l10n.appearanceRowHint, style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/appearance'),
+          row(const Key('settings-appearance'), AppIcons.paintBrush, _SettingsColors.blue, l10n.appearanceTitle,
+              onTap: () => context.push('/settings/appearance')),
+          row(const Key('settings-notifications'), AppIcons.bell, _SettingsColors.red, l10n.notificationsSection,
+              onTap: () => context.push('/settings/notifications')),
+          // The little sounds outside the exam; turning them on plays one.
+          SwitchListTile(
+            key: const Key('settings-sounds'),
+            secondary: const SettingsIcon(AppIcons.speaker, _SettingsColors.pink),
+            title: Text(l10n.soundsSetting),
+            value: ref.watch(uiSoundsOnProvider),
+            onChanged: (on) async {
+              await ref.read(uiSoundsOnProvider.notifier).set(on);
+              if (on) ref.read(uiSoundsProvider).play(UiSound.toggle);
+            },
           ),
-          ListTile(
-            key: const Key('settings-notifications'),
-            leading: Icon(AppIcons.bell, color: palette.textSecondary),
-            title: Text(l10n.notificationsSection),
-            subtitle: Text(l10n.notificationsRowHint, style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/notifications'),
-          ),
-          ListTile(
-            key: const Key('settings-language'),
-            leading: Icon(AppIcons.globe, color: palette.textSecondary),
-            title: Text(l10n.languageTitle),
-            subtitle: Text(currentLanguageName(context), style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/language'),
-          ),
-          ListTile(
-            key: const Key('settings-storage'),
-            leading: Icon(AppIcons.database, color: palette.textSecondary),
-            title: Text(l10n.storageTitle),
-            subtitle: Text(l10n.storageRowHint, style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/storage'),
-          ),
-          if (Features.nextGoals)
-            ListTile(
-              key: const Key('settings-next-goals'),
-              leading: Icon(AppIcons.target, color: palette.textSecondary),
-              title: Text(l10n.nextGoalsTitle),
-              trailing: chevron(),
-              onTap: () => context.push('/settings/next-goals'),
-            ),
+          row(const Key('settings-language'), AppIcons.globe, _SettingsColors.indigo, l10n.languageTitle,
+              trailing: currentLanguageName(context), onTap: () => context.push('/settings/language')),
         ]),
         GroupedSection(children: [
-          ListTile(
-            key: const Key('settings-help'),
-            leading: Icon(AppIcons.question, color: palette.textSecondary),
-            title: Text(l10n.helpTitle),
-            subtitle: Text(l10n.helpRowHint, style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/help'),
-          ),
+          row(const Key('settings-storage'), AppIcons.database, _SettingsColors.gray, l10n.storageTitle,
+              onTap: () => context.push('/settings/storage')),
+          if (Features.nextGoals)
+            row(const Key('settings-next-goals'), AppIcons.target, _SettingsColors.orange, l10n.nextGoalsTitle,
+                onTap: () => context.push('/settings/next-goals')),
+        ]),
+        GroupedSection(children: [
+          row(const Key('settings-help'), AppIcons.question, _SettingsColors.teal, l10n.helpTitle, onTap: () => context.push('/settings/help')),
           if (rateUris(defaultTargetPlatform).isNotEmpty)
-            ListTile(
-              key: const Key('settings-rate'),
-              leading: Icon(AppIcons.star, color: palette.textSecondary),
-              title: Text(l10n.rateMirlo),
-              subtitle: Text(l10n.rateMirloHint, style: hint),
-              onTap: () => openOrSay(context, ref, rateUris(defaultTargetPlatform)),
-            ),
-          ListTile(
-            key: const Key('settings-about'),
-            leading: Icon(AppIcons.info, color: palette.textSecondary),
-            title: Text(l10n.aboutTitle),
-            subtitle: Text(l10n.aboutRowHint, style: hint),
-            trailing: chevron(),
-            onTap: () => context.push('/settings/about'),
-          ),
+            row(const Key('settings-rate'), AppIcons.star, _SettingsColors.yellow, l10n.rateMirlo,
+                chevron: false, onTap: () => openOrSay(context, ref, rateUris(defaultTargetPlatform))),
+          row(const Key('settings-about'), AppIcons.info, _SettingsColors.gray, l10n.aboutTitle, onTap: () => context.push('/settings/about')),
         ]),
         if (Features.subscriptions) ...[
           SectionHeader(l10n.subscription),
           const _SubscriptionCard(),
         ],
-        GroupedSection(header: l10n.legalSection, children: [
-          ListTile(
-            key: const Key('settings-terms'),
-            leading: Icon(AppIcons.books, color: palette.textSecondary),
-            title: Text(l10n.termsOfUse),
-            trailing: chevron(),
-            onTap: () => context.push(LegalDoc.terms.path),
-          ),
-          ListTile(
-            key: const Key('settings-privacy'),
-            leading: Icon(AppIcons.lock, color: palette.textSecondary),
-            title: Text(l10n.privacyPolicy),
-            trailing: chevron(),
-            onTap: () => context.push(LegalDoc.privacy.path),
-          ),
+        GroupedSection(children: [
+          row(const Key('settings-terms'), AppIcons.books, _SettingsColors.brown, l10n.termsOfUse, onTap: () => context.push(LegalDoc.terms.path)),
+          row(const Key('settings-privacy'), AppIcons.lock, _SettingsColors.blue, l10n.privacyPolicy, onTap: () => context.push(LegalDoc.privacy.path)),
           const _UsageStatsSwitch(),
           if (signedIn)
-            ListTile(
-              key: const Key('settings-blocked'),
-              leading: Icon(AppIcons.close, color: palette.textSecondary),
-              title: Text(l10n.blockedUsers),
-              trailing: chevron(),
-              onTap: () => context.push('/blocked'),
-            ),
+            row(const Key('settings-blocked'), AppIcons.close, _SettingsColors.red, l10n.blockedUsers, onTap: () => context.push('/blocked')),
         ]),
         const SizedBox(height: 22),
         Text(l10n.notAffiliated, textAlign: TextAlign.center, style: AppType.footnote.copyWith(color: palette.textTertiary)),
@@ -209,7 +162,7 @@ class _UsageStatsSwitch extends ConsumerWidget {
     final palette = context.palette;
     return SwitchListTile(
       key: const Key('settings-usage-stats'),
-      secondary: Icon(AppIcons.signal, color: palette.textSecondary),
+      secondary: const SettingsIcon(AppIcons.signal, _SettingsColors.purple),
       title: Text(l10n.shareUsageStats),
       subtitle: Text(l10n.shareUsageStatsHint, style: AppType.footnote.copyWith(color: palette.textTertiary, fontWeight: FontWeight.w400)),
       value: ref.watch(analyticsConsentProvider),
@@ -522,6 +475,44 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
           child: Text(l10n.saveLabel),
         ),
       ],
+    );
+  }
+}
+
+/// The iOS system colours behind the Settings icons.
+abstract final class _SettingsColors {
+  static const blue = Color(0xFF007AFF);
+  static const red = Color(0xFFFF3B30);
+  static const pink = Color(0xFFFF2D55);
+  static const indigo = Color(0xFF5856D6);
+  static const gray = Color(0xFF8E8E93);
+  static const orange = Color(0xFFFF9500);
+  static const teal = Color(0xFF30B0C7);
+  static const yellow = Color(0xFFFFCC00);
+  static const brown = Color(0xFFA2845E);
+  static const purple = Color(0xFFAF52DE);
+}
+
+/// The first row, as the iPhone opens Settings: my photo, my name and the way
+/// into the account.
+class _ProfileRow extends ConsumerWidget {
+  const _ProfileRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
+    final l10n = context.l10n;
+    final profile = ref.watch(myProfileProvider).value;
+    final userId = ref.watch(authUserProvider).value?.id;
+    final name = profile?.username ?? '';
+    return ListTile(
+      key: const Key('settings-account'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      leading: UserAvatar(name: name, userId: userId, avatarKey: profile?.avatarKey, size: 56),
+      title: Text(name.isEmpty ? l10n.accountTitle : name, style: AppType.title2.copyWith(color: palette.textPrimary)),
+      subtitle: Text(l10n.accountRowHint, maxLines: 2, style: AppType.footnote.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w400)),
+      trailing: Icon(AppIcons.caretRight, size: 16, color: palette.textTertiary),
+      onTap: () => context.push('/settings/account'),
     );
   }
 }

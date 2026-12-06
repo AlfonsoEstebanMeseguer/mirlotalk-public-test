@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/app_languages.dart';
 import '../../core/l10n/errors.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theming/palette.dart';
@@ -24,29 +25,27 @@ import '../agenda/agenda_common.dart' show Pill;
 import '../legal/legal_screen.dart' show LegalDoc, LegalDocAsset;
 import '../home/home_screen.dart' show levelName;
 
-const _mainLanguages = ['es', 'en', 'ca', 'fr', 'it'];
 /// Typing pause before asking the server whether a username is free.
 const _usernameCheckDelay = Duration(milliseconds: 400);
 
-const _moreLanguages = ['de', 'pt', 'eu', 'gl', 'zh', 'ar', 'ru', 'uk', 'ro'];
+/// The languages someone can say they speak: the app's own languages (one
+/// variant each, no regional languages or dialects, D-101). The first ones
+/// show at once; the rest behind "Other language".
+const _mainLanguages = ['es', 'en', 'fr', 'it', 'de', 'pt'];
+final _moreLanguages = [for (final code in appLanguageNames.keys) if (!_mainLanguages.contains(code)) code];
 
-/// The translated name of the language [code]; the code itself for a language
-/// the app has no name for.
-String languageName(AppLocalizations l10n, String code) => switch (code) {
-      'es' => l10n.langEs,
-      'en' => l10n.langEn,
+/// All the languages offered, in order.
+List<String> get spokenLanguages => [..._mainLanguages, ..._moreLanguages];
+
+/// The name of the language [code], written in that language (as Settings >
+/// Language shows it). Catalan, Basque and Galician are no longer offered but
+/// older profiles may still list them; any other unknown code shows as is.
+String languageName(AppLocalizations l10n, String code) =>
+    appLanguageNames[code] ??
+    switch (code) {
       'ca' => l10n.langCa,
-      'fr' => l10n.langFr,
-      'it' => l10n.langIt,
-      'de' => l10n.langDe,
-      'pt' => l10n.langPt,
       'eu' => l10n.langEu,
       'gl' => l10n.langGl,
-      'zh' => l10n.langZh,
-      'ar' => l10n.langAr,
-      'ru' => l10n.langRu,
-      'uk' => l10n.langUk,
-      'ro' => l10n.langRo,
       _ => code,
     };
 

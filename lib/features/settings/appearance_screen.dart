@@ -10,7 +10,6 @@ import '../../core/theming/preferences.dart';
 import '../../core/theming/tokens.dart';
 import '../../core/ui/kit.dart';
 import '../../core/ui/ui_sounds.dart';
-import 'appearance_picker.dart';
 
 /// The Appearance screen (see the file header).
 class AppearanceScreen extends ConsumerWidget {
@@ -24,6 +23,7 @@ class AppearanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appearanceTitle)),
       body: ListView(padding: const EdgeInsets.fromLTRB(AppSpace.screen, 0, AppSpace.screen, 24), children: [
+        // One look (D-113) in light or dark (D-114); no style or colour to pick.
         SectionHeader(l10n.themeSection),
         AppSegmented<ThemeMode>(
           items: [
@@ -37,7 +37,6 @@ class AppearanceScreen extends ConsumerWidget {
             ref.read(themeModeProvider.notifier).set(m);
           },
         ),
-        const AppearancePicker(),
         SectionHeader(l10n.textSizeSection),
         AppSegmented<AppTextSize>(
           items: [

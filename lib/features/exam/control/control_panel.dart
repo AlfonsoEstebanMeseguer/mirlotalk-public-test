@@ -319,41 +319,6 @@ class _More extends StatelessWidget {
   }
 }
 
-/// The leader's controls during the feedback: more (or less) time, or back to the exam.
-class FeedbackDock extends StatelessWidget {
-  const FeedbackDock({super.key, required this.control});
-  final ExamControlHandle control;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final palette = context.palette;
-    void send(ControlOp op) => runControl(context, () => control.control(op));
-    return Tile(
-      key: const Key('feedback-dock'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(AppIcons.crown, size: 16, color: palette.pro),
-          const SizedBox(width: 8),
-          Expanded(child: Overline(control.canChangeTime ? l10n.controlFeedbackTime : l10n.dockTitle)),
-        ]),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          if (control.canChangeTime)
-            for (final (d, text) in _deltas) ActionChip(key: Key('control-extend-$d'), label: Text(text), onPressed: () => send(Extend(d))),
-          ActionChip(
-            key: const Key('feedback-back'),
-            avatar: Icon(AppIcons.prev, size: 14, color: palette.link),
-            label: Text(l10n.controlBackToExam),
-            onPressed: () => send(const PrevStep()),
-          ),
-        ]),
-      ]),
-    );
-  }
-}
-
 /// `id == null` means random.
 typedef ExamPick = ({String? id});
 
@@ -398,7 +363,6 @@ class _CatalogState extends ConsumerState<_Catalog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final palette = context.palette;
     final exams = (ref.watch(contentIndexProvider).value?.exams ?? const <ContentIndexEntry>[])
         .where((entry) => entry.level == _level && (_query.isEmpty || entry.topic.toLowerCase().contains(_query.toLowerCase())))
         .toList();
@@ -434,7 +398,6 @@ class _CatalogState extends ConsumerState<_Catalog> {
               return ListTile(
                 key: Key('catalog-${entry.id}'),
                 title: Text(entry.topic),
-                subtitle: Text(entry.id, style: TextStyle(fontSize: 12, color: palette.textSecondary)),
                 trailing: current ? Chip(label: Text(l10n.controlCurrent)) : null,
                 onTap: current ? null : () => _pick((id: entry.id)),
               );

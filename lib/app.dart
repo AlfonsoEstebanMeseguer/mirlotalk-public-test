@@ -54,7 +54,7 @@ class SpeakingApp extends ConsumerWidget {
       // Light <-> dark eases instead of flashing (the palette lerps).
       themeAnimationDuration: const Duration(milliseconds: 300),
       themeAnimationCurve: Curves.easeInOut,
-      themeMode: ref.watch(themeModeProvider),
+      themeMode: ref.watch(themeModeProvider), // light and dark again (D-114)
       locale: ref.watch(localeProvider),
       supportedLocales: LocaleController.supported,
       localizationsDelegates: const [

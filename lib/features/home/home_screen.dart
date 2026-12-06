@@ -6,6 +6,7 @@
 // offline practice. `/?create=1` opens the proposal sheet (from the 15 s prompt
 // of the live search). Above the buttons, the daily exam hour card (D-089).
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -26,6 +27,8 @@ import '../matchmaking/matchmaking_controller.dart';
 import '../../data/agenda/agenda_repository.dart';
 import '../../domain/agenda/agenda.dart';
 import '../agenda/agenda_common.dart';
+import '../agenda/agenda_screen.dart' show agendaSummaryProvider;
+import 'mirlo_home.dart';
 import '../agenda/create_offer_sheet.dart';
 import '../../data/session/session_repository.dart' show activeSessionProvider;
 import 'search_pulse.dart';
@@ -67,6 +70,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// The selected action: 0 Matchmaking, 1 Time slot (first tap selects).
+  int _picked = 0;
+
+  void _pick(int i) {
+    ref.read(uiSoundsProvider).play(UiSound.toggle);
+    setState(() => _picked = i);
+  }
+
   static const _approxMinutes = {Level.b1: 12, Level.b2: 14, Level.c1: 15};
 
   @override
@@ -126,11 +137,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       tapDelay: const Duration(milliseconds: 420), // let the burst be seen
       onTap: practise,
     );
-    return LargeTitleList(
-        title: l10n.tabMirlo,
-        above: username, // just the name, no "Hola" (D-107)
-        trailing: _LevelPicker(level: level, onChanged: (v) => ref.read(targetLevelProvider.notifier).set(v)),
-        children: [
+    final picker = LevelPicker(level: level, onChanged: (v) => ref.read(targetLevelProvider.notifier).set(v));
+    final content = <Widget>[
           if (offline)
             Padding(
               padding: const EdgeInsets.only(top: 14),
@@ -193,15 +201,97 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               body: l10n.practiceVipBody,
               onTap: () => practise(vip: true),
             ),
-        ]);
+        ];
+    // With the agenda backend Mirlo opens with the Agenda's hero (my name,
+    // Pico, the next exam and the counters; 2026-12-05), the level picker
+    // under my name. Without it, the plain large-title page.
+    if (ref.watch(agendaSummaryProvider) == null) {
+      return LargeTitleList(
+        title: l10n.tabMirlo,
+        above: username, // just the name, no "Hola" (D-107)
+        trailing: picker,
+        children: content,
+      );
+    }
+    // A strict copy of the reference (D-111): its own dark violet look,
+    // whatever the theme.
+    final summary = ref.watch(agendaSummaryProvider)!;
+    final sounds = ref.read(uiSoundsProvider);
+    final mirloPicker = LevelPicker(level: level, mirlo: true, onChanged: (v) => ref.read(targetLevelProvider.notifier).set(v));
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: ref.watch(mirloPaletteProvider).bg,
+        body: MirloBackground(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 120 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              Semantics(header: true, label: l10n.tabMirlo, child: const SizedBox.shrink()),
+              MirloHero(key: const Key('home-hero'), summary: summary),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  // Only in the exam hour (it hides the rest of the time).
+                  Padding(padding: const EdgeInsets.only(top: 12), child: ExamHourCard(level: level, onSearch: search)),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    Expanded(
+                      child: ActionBlob(
+                        key: const Key('home-search'),
+                        label: l10n.mirloPartner,
+                        icon: AppIcons.users,
+                        selected: _picked == 0,
+                        onTap: () {
+                          if (_picked != 0) return _pick(0);
+                          sounds.play(UiSound.search);
+                          search();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ActionBlob(
+                        key: const Key('home-propose'),
+                        label: l10n.mirloSlot,
+                        icon: AppIcons.calendarPlus,
+                        iconSize: 42,
+                        selected: _picked == 1,
+                        mirror: true,
+                        onTap: () {
+                          if (_picked != 1) return _pick(1);
+                          sounds.play(UiSound.propose);
+                          _propose();
+                        },
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 34),
+                  NextExamTile(summary: summary),
+                  const SizedBox(height: 14),
+                  PracticeTile(key: const Key('home-practice'), label: l10n.practiceSimulated, onTap: () => practise(vip: true)),
+                  const SizedBox(height: 14),
+                  mirloPicker,
+                  const SizedBox(height: 22),
+                  const ProgressCard(),
+                ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
 /// "C1 Avanzado ▾" pill.
-class _LevelPicker extends StatelessWidget {
-  const _LevelPicker({required this.level, required this.onChanged});
+/// Public: the Agenda's hero shows it too (2026-12-05).
+class LevelPicker extends StatelessWidget {
+  const LevelPicker({super.key, required this.level, required this.onChanged, this.mirlo = false});
   final Level level;
   final ValueChanged<Level> onChanged;
+
+  /// The reference's dark pill, inside the Mirlo hero (D-111).
+  final bool mirlo;
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -216,7 +306,9 @@ class _LevelPicker extends StatelessWidget {
         for (final option in Level.values)
           PopupMenuItem(value: option, child: Row(children: [LevelBadge(option, size: 13), const SizedBox(width: 10), Text(short(option))])),
       ],
-      child: Container(
+      child: mirlo
+          ? MirloLevelPill(level: level, label: short(level))
+          : Container(
         padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6),
         constraints: const BoxConstraints(minHeight: 44),
         decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(30)),

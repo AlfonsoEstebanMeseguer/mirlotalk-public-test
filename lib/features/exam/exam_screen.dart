@@ -2,9 +2,10 @@
 // ExamEngine snapshots. Online and offline sessions use this same screen; only
 // the clock and the callbacks change (see practice_screen.dart for offline).
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, mapEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import '../../core/ui/kit.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/pico.dart';
 import '../../core/ui/ui_sounds.dart';
+import '../../core/voice/voice_service.dart';
 import '../../data/content/content_repository.dart';
 import '../../data/profile/avatar_repository.dart' show AvatarSource;
 import '../../domain/exam/control.dart';
@@ -60,6 +62,8 @@ class ExamScreen extends ConsumerStatefulWidget {
     this.onRate,
     this.onReport,
     this.companion,
+    this.voiceLevels,
+    this.micIssue,
   });
 
   final ExamEngine engine;
@@ -108,6 +112,13 @@ class ExamScreen extends ConsumerStatefulWidget {
 
   /// "Add to partners" / "Repeat with…" at the end (live sessions only, D-046).
   final CompanionHandle? companion;
+
+  /// How loud each of us is (live sessions only): the rings and bars on the
+  /// candidate cards, and the "we can't hear you" warning.
+  final ValueListenable<VoiceLevels>? voiceLevels;
+
+  /// Why my open microphone cannot work (live sessions only); null when fine.
+  final MicIssue? micIssue;
 
   @override
   ConsumerState<ExamScreen> createState() => _ExamScreenState();
@@ -158,6 +169,17 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
   /// The live snapshot for the "More" sheet, which outlives a single build.
   late final ValueNotifier<ExamSnapshot> _snapNotifier = ValueNotifier(_snap);
 
+  /// My level and my partner's, split out of [ExamScreen.voiceLevels] so each
+  /// card listens to its own.
+  final _myLevel = ValueNotifier<double>(0);
+  final _partnerLevel = ValueNotifier<double>(0);
+
+  /// "We can't hear you" (as call apps warn): since when my mic has been open
+  /// and when I was last heard, on the exam clock; [_silent] is shown.
+  int? _micOpenSinceMs;
+  int _heardAtMs = 0;
+  bool _silent = false;
+
   @override
   void initState() {
     super.initState();
@@ -167,6 +189,32 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
     _ticker = createTicker((_) => _onTick())..start();
     _lastNotice = widget.control?.notice?.id ?? 0;
     widget.control?.addListener(_onControl);
+    widget.voiceLevels?.addListener(_onLevels);
+  }
+
+  void _onLevels() {
+    final levels = widget.voiceLevels!.value;
+    _myLevel.value = levels.me;
+    _partnerLevel.value = levels.partner;
+    if (levels.me > micHeardLevel) _heardAtMs = widget.nowMs();
+  }
+
+  /// Updates the "we can't hear you" warning; called every frame, cheap.
+  void _checkSilence(ExamSnapshot snap) {
+    final open = widget.inCall && widget.voiceLevels != null && widget.micIssue == null && !widget.selfMuted && !snap.paused && snap.myMicOn && !snap.readerSpeaking;
+    final now = widget.nowMs();
+    if (!open) {
+      _micOpenSinceMs = null;
+    } else {
+      _micOpenSinceMs ??= now;
+    }
+    // On my own turn a few seconds of silence are telling; with both mics
+    // open (Parts 3 and 4) the partner may simply be talking, so wait longer.
+    final myTurn = snap.turnOwner == _engine.myRole;
+    final limit = myTurn ? micSilentMyTurnMs : micSilentOpenMs;
+    final since = _micOpenSinceMs;
+    final silent = since != null && now - math.max(since, _heardAtMs) > limit;
+    if (silent != _silent) setState(() => _silent = silent);
   }
 
   @override
@@ -175,6 +223,10 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
     if (old.control != widget.control) {
       old.control?.removeListener(_onControl);
       widget.control?.addListener(_onControl);
+    }
+    if (old.voiceLevels != widget.voiceLevels) {
+      old.voiceLevels?.removeListener(_onLevels);
+      widget.voiceLevels?.addListener(_onLevels);
     }
     // A control moved the clock or the timeline (or a debug skip): re-cue the
     // reader even if the segment index is the same (repeat question).
@@ -251,6 +303,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
       _snapNotifier.value = next;
     }
     _cue(next);
+    _checkSilence(next);
     if (changedSegment) {
       _lastCue = cueKey;
       final cue = _engine.readerCue(next);
@@ -302,8 +355,11 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
   @override
   void dispose() {
     widget.control?.removeListener(_onControl);
+    widget.voiceLevels?.removeListener(_onLevels);
     _ticker.dispose();
     _snapNotifier.dispose();
+    _myLevel.dispose();
+    _partnerLevel.dispose();
     unawaited(_player.dispose());
     unawaited(_cues.dispose());
     super.dispose();
@@ -353,7 +409,6 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
   Widget build(BuildContext context) => ExamTextScale(child: _buildExam(context));
 
   Widget _buildExam(BuildContext context) {
-    final palette = context.palette;
     final l10n = context.l10n;
     final cuesMuted = ref.watch(examCuesMutedProvider);
     final timerVisible = ref.watch(examTimerVisibleProvider);
@@ -378,7 +433,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
         onRate: widget.onRate,
         onReport: widget.onReport == null ? null : () => widget.onReport!(ReportContext.feedback),
         companion: widget.companion,
-        dock: _leader ? FeedbackDock(control: widget.control!) : null,
+        simulatedPartner: widget.simulatedPartner,
       );
     }
     if (_snap.pauseReason == pausedForSwitch) return _Switching(text: l10n.switchingExam);
@@ -422,13 +477,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
                 child: SingleChildScrollView(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (_snap.paused) _pausedBanner(),
+                    if (widget.micIssue != null || _silent) _micBanner(),
                     if (lead) _StartCountdown(seconds: (_snap.startsInMs / 1000).ceil()),
-                    if (widget.simulatedPartner)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(widget.control == null ? l10n.simulatedPartnerHint : l10n.simulatedVipHint,
-                            style: AppType.footnote.copyWith(color: palette.textTertiary, fontWeight: FontWeight.w400)),
-                      ),
                     // "Page turn" between parts, along one path: going forward the new
                     // part comes in from the right and the old one leaves to the left;
                     // the leader's "previous" reverses it. A cross-fade under reduced motion.
@@ -480,6 +530,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
         micB: micB,
         statusA: listening(Role.a),
         statusB: listening(Role.b),
+        levelA: _level(Role.a),
+        levelB: _level(Role.b),
       ));
       if (owner == me) {
         children.add(Padding(
@@ -565,13 +617,13 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
         ));
         children.add(const SizedBox(height: 12));
       }
-      children.add(CandidateStrip(a: _info(Role.a), b: _info(Role.b), activeA: !reader, activeB: !reader, micA: micA, micB: micB));
+      children.add(CandidateStrip(a: _info(Role.a), b: _info(Role.b), activeA: !reader, activeB: !reader, micA: micA, micB: micB, levelA: _level(Role.a), levelB: _level(Role.b)));
       children.add(const SizedBox(height: 14));
       if (_diagram != null) children.add(BubbleDiagram(diagram: _diagram!, showDecision: isDecision));
     }
 
     if (part.index == 4) {
-      children.add(CandidateStrip(a: _info(Role.a), b: _info(Role.b), activeA: !reader, activeB: !reader, micA: micA, micB: micB));
+      children.add(CandidateStrip(a: _info(Role.a), b: _info(Role.b), activeA: !reader, activeB: !reader, micA: micA, micB: micB, levelA: _level(Role.a), levelB: _level(Role.b)));
     }
 
     if (part.index != 2) children.addAll([const SizedBox(height: 14), question]);
@@ -587,6 +639,9 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
   }
 
+  /// The live level of [role] in a call; null offline (the rings breathe).
+  ValueListenable<double>? _level(Role role) => widget.voiceLevels == null ? null : (role == _engine.myRole ? _myLevel : _partnerLevel);
+
   /// Whose photos are on screen in Part 2 (A when there are none yet).
   Role _photoOwner() => _engine.photoStep(_snap)?.target == Target.b ? Role.b : Role.a;
 
@@ -599,6 +654,40 @@ class _ExamScreenState extends ConsumerState<ExamScreen> with SingleTickerProvid
       Target.b => _engine.myRole == Role.b ? l10n.addressedToYou : l10n.addressedTo(widget.partnerName),
       null => null,
     };
+  }
+
+  /// The microphone warning: no permission, no device, or open but silent.
+  Widget _micBanner() {
+    final palette = context.palette;
+    final l10n = context.l10n;
+    final (title, body) = switch (widget.micIssue) {
+      MicIssue.noPermission => (l10n.micNoPermissionTitle, l10n.micNoPermissionBody),
+      MicIssue.noDevice => (l10n.micNoDeviceTitle, l10n.micNoDeviceBody),
+      null => (l10n.micSilentTitle, l10n.micSilentBody),
+    };
+    return Padding(
+      key: Key(widget.micIssue == null ? 'exam-mic-silent' : 'exam-mic-issue'),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Semantics(
+        liveRegion: true,
+        child: Tile(
+          color: palette.surfaceMuted,
+          border: palette.warn,
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(AppIcons.micOff, color: palette.warn, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: AppType.headline.copyWith(color: palette.textPrimary)),
+                const SizedBox(height: 2),
+                Text(body, style: AppType.footnote.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w400)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   /// The banner shown while the leader has paused the exam.
@@ -775,7 +864,7 @@ class _Feedback extends StatefulWidget {
     this.onRate,
     this.onReport,
     this.companion,
-    this.dock,
+    this.simulatedPartner = false,
   });
   final int remainingMs;
   final int totalMs;
@@ -787,8 +876,10 @@ class _Feedback extends StatefulWidget {
   final VoidCallback? onReport;
   final CompanionHandle? companion;
 
-  /// The leader's controls (more feedback time, back to the exam); null for the others.
-  final Widget? dock;
+  /// Practice with the simulated partner: the rating is still there to
+  /// practise it, but nobody receives it (no "only they will see it") and
+  /// there is nobody to report.
+  final bool simulatedPartner;
 
   @override
   State<_Feedback> createState() => _FeedbackState();
@@ -796,6 +887,14 @@ class _Feedback extends StatefulWidget {
 
 class _FeedbackState extends State<_Feedback> {
   var _rating = const PeerRating();
+  final _ideas = PageController();
+  int _idea = 0;
+
+  @override
+  void dispose() {
+    _ideas.dispose();
+    super.dispose();
+  }
 
   /// Scores [criterion] with [score] and saves the rating at once; a failed
   /// save is shown as a snackbar (the score stays on screen).
@@ -819,10 +918,13 @@ class _FeedbackState extends State<_Feedback> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.screen, 16, AppSpace.screen, 12),
+          padding: const EdgeInsets.only(top: 16, bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
+              // The side margin lives inside the scroll view: clipping at its
+              // edges would cut the neumorphic shadows into dark wedges.
               child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.screen, vertical: 4),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
                     // Pico congratulates both while they give each other feedback.
@@ -859,44 +961,48 @@ class _FeedbackState extends State<_Feedback> {
                   const SizedBox(height: 22),
                   Text(l10n.feedbackIdeasTitle, style: AppType.title2.copyWith(color: palette.textPrimary)),
                   const SizedBox(height: 12),
+                  // One idea at a time, centred; swipe for the next (no half card peeking in).
                   SizedBox(
                     height: 176,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
+                    child: PageView.builder(
+                      key: const Key('feedback-ideas'),
+                      controller: _ideas,
                       clipBehavior: Clip.none,
                       itemCount: ideas.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (context, i) => SizedBox(
-                        width: MediaQuery.sizeOf(context).width * 0.68,
-                        child: i == 0
-                            ? PaperCard(
-                                label: '${i + 1} / ${ideas.length}',
-                                child: Text(ideas[i], maxLines: 4, overflow: TextOverflow.ellipsis, style: AppType.question.copyWith(fontSize: 15, height: 1.3, color: palette.onPaper)),
-                              )
-                            : Tile(
-                                color: palette.surfaceMuted,
-                                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Overline('${i + 1} / ${ideas.length}'),
-                                  const SizedBox(height: 10),
-                                  Text(ideas[i], maxLines: 4, overflow: TextOverflow.ellipsis, style: AppType.question.copyWith(fontSize: 15, height: 1.3, color: palette.textPrimary)),
-                                ]),
-                              ),
+                      onPageChanged: (i) => setState(() => _idea = i),
+                      itemBuilder: (context, i) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: PaperCard(
+                          label: '${i + 1} / ${ideas.length}',
+                          child: Text(ideas[i], maxLines: 4, overflow: TextOverflow.ellipsis, style: AppType.question.copyWith(fontSize: 15, height: 1.3, color: palette.onPaper)),
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    for (var i = 0; i < ideas.length; i++)
+                      AnimatedContainer(
+                        duration: AppMotion.smooth,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: i == _idea ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(color: i == _idea ? palette.textPrimary : palette.overlay, borderRadius: BorderRadius.circular(3)),
+                      ),
+                  ]),
                   const SizedBox(height: 18),
                   _Rubric(
                     partnerName: widget.partnerName,
                     color: palette.role(widget.partnerRole),
                     rating: _rating,
                     onRate: _rate,
+                    private: !widget.simulatedPartner,
                   ),
                   if (widget.companion != null) ...[
                     const SizedBox(height: 14),
                     _CompanionCard(handle: widget.companion!, partnerName: widget.partnerName),
                   ],
-                  if (widget.onReport != null)
+                  if (widget.onReport != null && !widget.simulatedPartner)
                     Center(
                       child: TextButton.icon(
                         key: const Key('feedback-report'),
@@ -909,9 +1015,11 @@ class _FeedbackState extends State<_Feedback> {
                 ]),
               ),
             ),
-            if (widget.dock != null) ...[const SizedBox(height: 10), widget.dock!],
             const SizedBox(height: 10),
-            FilledButton(key: const Key('feedback-end'), onPressed: widget.onEnd, child: Text(l10n.endFeedback)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.screen),
+              child: FilledButton(key: const Key('feedback-end'), onPressed: widget.onEnd, child: Text(l10n.endFeedback)),
+            ),
           ]),
         ),
       ),
@@ -921,8 +1029,11 @@ class _FeedbackState extends State<_Feedback> {
 
 /// "Valora a marta": the four speaking criteria, five dots each. Private.
 class _Rubric extends StatelessWidget {
-  const _Rubric({required this.partnerName, required this.color, required this.rating, required this.onRate});
+  const _Rubric({required this.partnerName, required this.color, required this.rating, required this.onRate, this.private = true});
   final String partnerName;
+
+  /// Whether the partner receives it ("only they will see it").
+  final bool private;
   final Color color;
   final PeerRating rating;
   final void Function(Criterion criterion, int score) onRate;
@@ -942,12 +1053,14 @@ class _Rubric extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 14, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l10n.ratePartner(partnerName), style: AppType.headline.copyWith(fontSize: 19, color: palette.textPrimary)),
+        if (private) ...[
         const SizedBox(height: 2),
         Row(children: [
           Icon(AppIcons.lock, size: 13, color: palette.textTertiary),
           const SizedBox(width: 4),
           Flexible(child: Text(l10n.onlyTheySee(partnerName), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.footnote.copyWith(color: palette.textTertiary))),
         ]),
+        ],
         const SizedBox(height: 6),
         for (final criterion in Criterion.values)
           Row(children: [

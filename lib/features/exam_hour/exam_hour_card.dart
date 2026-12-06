@@ -2,7 +2,8 @@
 // phone's local time) and "Remind me". During it: the accent colour, what is
 // going on (someone of your level waiting, or how many are taking the exam,
 // from 2 up) and "Find a partner now". Nothing when the exam hour is off or
-// unknown.
+// unknown. The × hides it until the current (or next) window ends; Settings >
+// Notifications turns it off for good (2026-12-05, Alfonso: too insistent).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/telemetry/telemetry.dart';
 import '../../core/theming/palette.dart';
+import '../../core/theming/preferences.dart';
 import '../../core/theming/tokens.dart';
 import '../../core/ui/kit.dart';
 import '../../domain/exam/models.dart';
@@ -42,6 +44,33 @@ Future<bool> turnOnExamHourReminder(BuildContext context, WidgetRef ref) async {
   }
   return on;
 }
+
+/// Until when the user hid the card with its ×; null when not hidden.
+class ExamHourCardSnooze extends Notifier<DateTime?> {
+  static const _key = 'exam_hour_card_hidden_until';
+
+  @override
+  DateTime? build() {
+    try {
+      final ms = ref.read(sharedPreferencesProvider).getInt(_key);
+      return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Hides the card until [until]; null shows it again.
+  Future<void> set(DateTime? until) async {
+    state = until;
+    try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      until == null ? await prefs.remove(_key) : await prefs.setInt(_key, until.millisecondsSinceEpoch);
+    } catch (_) {}
+  }
+}
+
+/// See [ExamHourCardSnooze].
+final examHourCardSnoozeProvider = NotifierProvider<ExamHourCardSnooze, DateTime?>(ExamHourCardSnooze.new);
 
 /// The card (see the file header). [onSearch] starts the live search at [level].
 class ExamHourCard extends ConsumerStatefulWidget {
@@ -79,13 +108,30 @@ class _ExamHourCardState extends ConsumerState<ExamHourCard> {
   @override
   Widget build(BuildContext context) {
     final hour = ref.watch(examHourProvider).value;
-    if (hour == null) return const SizedBox.shrink();
+    if (hour == null || !ref.watch(examHourCardOnProvider)) return const SizedBox.shrink();
     final now = ref.watch(examHourClockProvider)();
+    final snoozed = ref.watch(examHourCardSnoozeProvider);
+    if (snoozed != null && hour.serverNow(now).isBefore(snoozed)) return const SizedBox.shrink();
     final active = hour.activeAt(now);
     _track(active ? 'during' : 'before');
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: active ? _during(context, hour, now) : _before(context, hour, now),
+    );
+  }
+
+  /// The × on the card: hidden until this window ends, quietly (no undo
+  /// toast: Settings › Notifications brings it back).
+  Widget _close(BuildContext context, ExamHour hour, Color color) {
+    final l10n = context.l10n;
+    return IconButton(
+      key: const Key('exam-hour-hide'),
+      tooltip: l10n.examHourHide,
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+      icon: Icon(AppIcons.close, size: 18, color: color),
+      onPressed: () => ref.read(examHourCardSnoozeProvider.notifier).set(hour.endsAt),
     );
   }
 
@@ -103,6 +149,8 @@ class _ExamHourCardState extends ConsumerState<ExamHourCard> {
           const SizedBox(width: 8),
           Expanded(child: Text(l10n.examHourNow.toUpperCase(), style: AppType.overline.copyWith(color: palette.onBrand))),
           Text(l10n.examHourLeft(waitText(l10n, hour.untilEnd(now))), style: AppType.footnote.copyWith(color: palette.onBrand)),
+          const SizedBox(width: 4),
+          _close(context, hour, palette.onBrand),
         ]),
         const SizedBox(height: 8),
         Text(
@@ -162,6 +210,7 @@ class _ExamHourCardState extends ConsumerState<ExamHourCard> {
               ),
           ]),
         ),
+        _close(context, hour, palette.textTertiary),
       ]),
     );
   }

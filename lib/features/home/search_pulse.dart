@@ -144,20 +144,22 @@ class _SearchPulseState extends State<SearchPulse> with TickerProviderStateMixin
                   child: SizedBox.square(
                       dimension: diameter,
                       child: Padding(
-                        padding: EdgeInsets.all(widget.size * 0.1),
-                        // Scales down instead of overflowing with long labels or large
-                        // accessibility font sizes.
+                        padding: EdgeInsets.all(widget.size * 0.07),
+                        // The label stays on one line ("Matchmaking" was split in
+                        // two): it shrinks to the circle instead of wrapping,
+                        // whatever the language or the accessibility text size.
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: widget.child ??
-                              SizedBox(
-                                width: widget.size * 0.6,
-                                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                  Icon(widget.icon, color: onFill, size: 40),
-                                  const SizedBox(height: 2), // icon and label read as one (D-087)
-                                  Text(widget.label, textAlign: TextAlign.center, style: AppType.title2.copyWith(color: onFill, fontWeight: FontWeight.w700, height: 1.05)),
-                                ]),
-                              ),
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(widget.icon, color: onFill, size: 34),
+                                const SizedBox(height: 4), // icon and label read as one (D-087)
+                                Text(widget.label,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: AppType.headline.copyWith(color: onFill, fontWeight: FontWeight.w700, height: 1.1)),
+                              ]),
                         ),
                       ),
                     ),

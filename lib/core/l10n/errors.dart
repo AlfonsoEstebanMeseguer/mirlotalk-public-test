@@ -21,7 +21,10 @@ String errorText(AppLocalizations l10n, Object error) {
     'rate_limited' => l10n.errorRateLimited,
     'email_unavailable' || 'no_email' => l10n.errorExportUnavailable,
     'invalid_code' => l10n.errorInvalidCode,
-    'provider_failed' || 'auth_failed' => l10n.errorSignInFailed,
+    'provider_failed' || 'auth_failed' => switch (error) {
+        AppFailure(detail: final String detail) => '${l10n.errorSignInFailed} ($detail)',
+        _ => l10n.errorSignInFailed,
+      },
     'reauth_mismatch' => l10n.errorReauthMismatch,
     'reauth_unavailable' => l10n.errorReauthUnavailable,
     'reauth_required' => l10n.errorReauthRequired,

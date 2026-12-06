@@ -1,7 +1,7 @@
 name: speaking_p2p
 description: "MirloTalk: practise English speaking exams in pairs, between students."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+1
 
 environment:
   sdk: ^3.13.5
@@ -12,6 +12,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_image_compress: 2.5.1
+  # Exam hour reminder (D-089). 23.x compiles against Android SDK 37 and needs AGP 9.1.1;
+  # the app is on AGP 9.0.1 (android-dev-setup), so stay on 22 (SDK 36).
   flutter_local_notifications: ^22.0.0
   flutter_localizations:
     sdk: flutter
@@ -19,6 +21,7 @@ dependencies:
   go_router: ^18.1.0
   google_sign_in: ^7.2.0
   image_picker: 1.2.3
+  in_app_review: ^2.0.12
   intl: ^0.20.3
   just_audio: ^0.10.6
   livekit_client: ^2.13.1
@@ -42,3 +45,93 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Design 2.0 (docs/img/img_remaked): OFL fonts, bundled so the exam never
+  # waits for a download. Licences in assets/fonts/OFL-*.txt and LICENSE-phosphor.txt.
+  fonts:
+    # The UI font off Apple platforms (iOS/macOS use SF Pro): the closest
+    # open face to SF, so Android and the web read the same (2026-12-05).
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    # The Mirlo home and the tab bar, as in the reference (D-111).
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-400.ttf
+          weight: 400
+        - asset: assets/fonts/Figtree-500.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-600.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-700.ttf
+          weight: 700
+        - asset: assets/fonts/Figtree-800.ttf
+          weight: 800
+    - family: PlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-600.ttf
+          weight: 600
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat-600.ttf
+          weight: 600
+  # Copied from /content by scripts/content/sync-app.ts (CI checks it is fresh).
+  # Binaries (reader audio, photos) are NOT bundled: they come from R2/CDN.
+  assets:
+    - assets/content/
+    - assets/content/exams/B1/
+    - assets/content/exams/B2/
+    - assets/content/exams/C1/
+    - assets/content/diagrams/
+    - assets/legal/
+    - assets/legal/en/
+    - assets/sounds/
+    - assets/images/ui/
+    - assets/fonts/OFL-inter.txt
+    - assets/fonts/OFL-figtree.txt
+    - assets/fonts/OFL-ibmplexmono.txt
+    - assets/fonts/OFL-caveat.txt
+    - assets/fonts/LICENSE-phosphor.txt
+
+# Readable stack traces in Sentry for release builds (D-064, docs/OBSERVABILITY.md).
+# `dart run sentry_dart_plugin` after a release build uploads the native debug files
+# (dSYM / .so) and the Dart symbols. org, project and token come from SENTRY_ORG,
+# SENTRY_PROJECT and SENTRY_AUTH_TOKEN (CI secrets), never from this file.
+sentry:
+  upload_debug_symbols: true
+  upload_sources: false # never ship our source code to Sentry
+  upload_source_maps: false # web only
+  symbols_path: build/debug-info
+  dart_symbol_map_path: build/debug-info/obfuscation.map.json
+  commits: false # no repository integration in Sentry
+  ignore_missing: true
+
+# Launcher icon: Pico, rendered by tool/app_icon/render_icon_test.dart.
+# Regenerate: flutter test tool/app_icon/render_icon_test.dart && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/branding/icon.png
+  android: true
+  adaptive_icon_background: "#161C33"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/branding/icon.png
+    background_color: "#0B0E14"
+    theme_color: "#0B0E14"

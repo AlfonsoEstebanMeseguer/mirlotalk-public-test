@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 
 /// Licence texts of the bundled fonts and icons: name shown -> asset.
 const bundledLicenseFiles = {
-  'Instrument Sans': 'assets/fonts/OFL-instrumentsans.txt',
-  'Newsreader': 'assets/fonts/OFL-newsreader.txt',
+  'Inter': 'assets/fonts/OFL-inter.txt',
+  'Figtree': 'assets/fonts/OFL-figtree.txt',
   'IBM Plex Mono': 'assets/fonts/OFL-ibmplexmono.txt',
   'Caveat': 'assets/fonts/OFL-caveat.txt',
   'Phosphor Icons': 'assets/fonts/LICENSE-phosphor.txt',

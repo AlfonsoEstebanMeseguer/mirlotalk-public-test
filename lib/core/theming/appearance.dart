@@ -38,7 +38,9 @@ enum AppStyle {
 }
 
 /// The accent colour: primary buttons, links, selected segments.
-enum AppAccent { cobalt, emerald, violet, rose, amber, graphite }
+// Graphite (grey/black) was removed on 2026-12-05 (Alfonso): a stored
+// 'graphite' falls back to cobalt.
+enum AppAccent { cobalt, emerald, violet, rose, amber }
 
 /// The accent roles of one accent in one brightness, with its candidate pair.
 typedef _Accent = ({
@@ -65,8 +67,9 @@ const Map<AppAccent, (_Accent light, _Accent dark)> _accents = {
     (brand: Color(0xFF0B7552), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFF0F2E24), onBrandSoft: Color(0xFF7EE0BA), link: Color(0xFF4FD1A1), roleA: Color(0xFF4FD1A1), roleASoft: Color(0xFF0F2E24), roleB: Color(0xFFFF8A80), roleBSoft: Color(0xFF3A1715)),
   ),
   AppAccent.violet: (
-    (brand: Color(0xFF6B3FD1), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFFEEE7FF), onBrandSoft: Color(0xFF5530B0), link: Color(0xFF6B3FD1), roleA: Color(0xFF6B3FD1), roleASoft: Color(0xFFEEE7FF), roleB: Color(0xFF9A5700), roleBSoft: Color(0xFFFFF0D9)),
-    (brand: Color(0xFF6E45DB), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFF261A45), onBrandSoft: Color(0xFFC7B3FF), link: Color(0xFFB9A0FF), roleA: Color(0xFFB9A0FF), roleASoft: Color(0xFF261A45), roleB: Color(0xFFFFC266), roleBSoft: Color(0xFF3A2A10)),
+    // Indigo since 2026-12-05 (D-114, Alfonso's navy reference).
+    (brand: Color(0xFF4452B8), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFFE6E8FA), onBrandSoft: Color(0xFF2E3A94), link: Color(0xFF3F4DB0), roleA: Color(0xFF4452B8), roleASoft: Color(0xFFE6E8FA), roleB: Color(0xFF9A5700), roleBSoft: Color(0xFFFFF0D9)),
+    (brand: Color(0xFF4855C4), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFF1E2550), onBrandSoft: Color(0xFFB7BEFF), link: Color(0xFF9CA6FF), roleA: Color(0xFF9CA6FF), roleASoft: Color(0xFF1E2550), roleB: Color(0xFFFFC266), roleBSoft: Color(0xFF3A2A10)),
   ),
   AppAccent.rose: (
     (brand: Color(0xFFC2185B), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFFFCE4EE), onBrandSoft: Color(0xFF9E1349), link: Color(0xFFC2185B), roleA: Color(0xFFC2185B), roleASoft: Color(0xFFFCE4EE), roleB: Color(0xFF00726A), roleBSoft: Color(0xFFDDF3F1)),
@@ -75,10 +78,6 @@ const Map<AppAccent, (_Accent light, _Accent dark)> _accents = {
   AppAccent.amber: (
     (brand: Color(0xFFA84B00), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFFFFEBD9), onBrandSoft: Color(0xFF853B00), link: Color(0xFFA84B00), roleA: Color(0xFFA84B00), roleASoft: Color(0xFFFFEBD9), roleB: Color(0xFF1F5FBF), roleBSoft: Color(0xFFE3EEFF)),
     (brand: Color(0xFFA84B00), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFF3A2410), onBrandSoft: Color(0xFFFFC48A), link: Color(0xFFFFB066), roleA: Color(0xFFFFB066), roleASoft: Color(0xFF3A2410), roleB: Color(0xFF82B1FF), roleBSoft: Color(0xFF14233D)),
-  ),
-  AppAccent.graphite: (
-    (brand: Color(0xFF2C2C2E), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFFE5E5EA), onBrandSoft: Color(0xFF1C1C1E), link: Color(0xFF3A3A3C), roleA: Color(0xFF3A3A3C), roleASoft: Color(0xFFE5E5EA), roleB: Color(0xFFB54A00), roleBSoft: Color(0xFFFFEEDF)),
-    (brand: Color(0xFF48484A), onBrand: Color(0xFFFFFFFF), brandSoft: Color(0xFF2C2C2E), onBrandSoft: Color(0xFFE5E5EA), link: Color(0xFFD1D1D6), roleA: Color(0xFFD1D1D6), roleASoft: Color(0xFF2C2C2E), roleB: Color(0xFFFF9F45), roleBSoft: Color(0xFF33220F)),
   ),
 };
 
@@ -130,7 +129,29 @@ const _neuDark = Color(0xFF262A33);
 
 /// The roles [style] changes in [palette].
 Palette _styled(Palette palette, AppStyle style, bool light) => switch (style) {
-      AppStyle.cristal => palette,
+      // The Mirlo look everywhere (D-113/D-114): navy page and cards in
+      // dark, an indigo-tinted grey page and white cards in light.
+      AppStyle.cristal => light
+          ? palette.copyWith(
+              background: const Color(0xFFF2F3F9),
+              surfaceMuted: const Color(0xFFE9EBF5),
+              overlay: const Color(0xFFDCDFEE),
+              border: const Color(0xFFE1E4F0),
+              paperEdge: const Color(0xFFE1E4F0),
+            )
+          : palette.copyWith(
+              background: const Color(0xFF10131D),
+              surface: const Color(0xFF181C29),
+              surfaceMuted: const Color(0xFF23283A),
+              overlay: const Color(0xFF2F3550),
+              border: const Color(0xFF2A2F42),
+              textSecondary: const Color(0xFFAEB3C9),
+              textTertiary: const Color(0xFF8F95AD),
+              paper: const Color(0xFF23283A),
+              paperEdge: const Color(0xFF2F3550),
+              paperLabel: const Color(0xFFA6ABC2),
+              glass: const Color(0xB8181C29),
+            ),
       AppStyle.neumorphism => light
           ? palette.copyWith(
               background: _neuLight,

@@ -7,6 +7,21 @@ import 'dart:async';
 /// The state of the call connection.
 enum VoiceConnection { idle, connecting, connected, reconnecting, disconnected }
 
+/// Why my microphone cannot be heard although it should be open: the OS
+/// permission was refused, or there is no usable input device.
+enum MicIssue { noPermission, noDevice }
+
+/// How loud each candidate is right now, 0 (silence) to 1.
+typedef VoiceLevels = ({double me, double partner});
+
+/// The level from which someone counts as heard.
+const micHeardLevel = 0.04;
+
+/// Silence on an open mic before the exam warns: on my own turn, and when
+/// both mics are open (the partner may be the one talking).
+const micSilentMyTurnMs = 8000;
+const micSilentOpenMs = 25000;
+
 /// The voice contract screens depend on (see the file header).
 abstract class VoiceService {
   /// The call connection state; emits on every change.
@@ -18,6 +33,14 @@ abstract class VoiceService {
 
   /// Identities currently talking (for the "Speaking" badges).
   Stream<Set<String>> get activeSpeakers;
+
+  /// Identity -> voice level (0..1) of everyone in the room, a few times a
+  /// second while connected: the rings and bars that show who is heard.
+  Stream<Map<String, double>> get audioLevels;
+
+  /// Why my open mic cannot work (null once it does): the exam warns, as call
+  /// apps do, instead of leaving the user talking into nothing.
+  Stream<MicIssue?> get micIssue;
 
   /// Joins the room at [url] with [token]. The token's grants decide whether the
   /// microphone starts open.
@@ -36,6 +59,8 @@ class SilentVoiceService implements VoiceService {
   final _conn = StreamController<VoiceConnection>.broadcast();
   final _can = StreamController<bool>.broadcast();
   final _speakers = StreamController<Set<String>>.broadcast();
+  final _levels = StreamController<Map<String, double>>.broadcast();
+  final _issue = StreamController<MicIssue?>.broadcast();
   String? joinedWith;
 
   @override
@@ -44,6 +69,10 @@ class SilentVoiceService implements VoiceService {
   Stream<bool> get canSpeak => _can.stream;
   @override
   Stream<Set<String>> get activeSpeakers => _speakers.stream;
+  @override
+  Stream<Map<String, double>> get audioLevels => _levels.stream;
+  @override
+  Stream<MicIssue?> get micIssue => _issue.stream;
 
   @override
   Future<void> join({required String url, required String token}) async {
@@ -63,4 +92,10 @@ class SilentVoiceService implements VoiceService {
 
   /// Test hook: who LiveKit says is talking.
   void emitSpeakers(Set<String> ids) => _speakers.add(ids);
+
+  /// Test hook: the voice levels LiveKit reports.
+  void emitLevels(Map<String, double> levels) => _levels.add(levels);
+
+  /// Test hook: the microphone failing (or working again with null).
+  void emitMicIssue(MicIssue? issue) => _issue.add(issue);
 }
